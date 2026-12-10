@@ -658,7 +658,7 @@ dialog[open] .m{animation:paneIn .2s ease-out both,paneScale .6s linear(0,0.094,
 .lab button:hover{background:rgba(255,255,255,.1);color:#fff}
 .lab button[aria-pressed="true"]{background:#fff;color:#111}
 .lab .play{margin-left:4px;background:rgba(255,255,255,.14);color:#fff}
-@media (max-width:600px){.lab{bottom:auto;top:calc(4px + env(safe-area-inset-top));flex-wrap:wrap;justify-content:center;width:calc(100% - 16px)}.lab b{display:none}.lab button{height:30px;padding:0 10px;font-size:12px}}
+@media (max-width:600px){.lab{bottom:calc(86px + env(safe-area-inset-bottom));max-width:calc(100% - 16px);overflow-x:auto;scrollbar-width:none;white-space:nowrap}.lab b{display:none}.lab button{flex:none;height:30px;padding:0 10px;font-size:12px}}
 .kb kbd{font:500 11px var(--mono);border:1px solid var(--line-2);border-radius:7px;padding:1px 7px;background:rgba(255,255,255,.5);justify-self:start;white-space:nowrap}
 [data-theme="dark"] .kb kbd{background:rgba(255,255,255,.06)}
 
