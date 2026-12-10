@@ -646,19 +646,27 @@ dialog[open] .m{animation:paneIn .2s ease-out both,paneScale .6s linear(0,0.094,
 .cs input:checked+span{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--c)}
 .cs input:focus-visible+span{outline:2px solid var(--action);outline-offset:5px}
 .kb{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;align-items:center;font-size:13px}
-.mo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:14px 0 2px;font-size:13px}
-.mo>span{margin-right:6px;font-weight:600}
-.mo button{height:32px;padding:0 13px;border-radius:999px;border:1px solid var(--line-2);font-size:12.5px;font-weight:500;color:var(--ink-2);transition:background-color .2s var(--ease),border-color .2s var(--ease),color .2s var(--ease)}
-.mo button:hover{background:var(--sunk)}
-.mo button[aria-pressed="true"]{background:var(--action-fill);border-color:var(--action-fill);color:#fff}
-.lab{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:65;display:flex;align-items:center;gap:4px;padding:5px;border-radius:999px;
-  background:rgba(20,20,22,.82);color:#fff;box-shadow:0 18px 40px -14px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.lab b{font:500 11px var(--mono);letter-spacing:.04em;opacity:.6;padding:0 10px 0 12px}
-.lab button{height:34px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:600;color:rgba(255,255,255,.78)}
-.lab button:hover{background:rgba(255,255,255,.1);color:#fff}
-.lab button[aria-pressed="true"]{background:#fff;color:#111}
-.lab .play{margin-left:4px;background:rgba(255,255,255,.14);color:#fff}
-@media (max-width:600px){.lab{bottom:calc(86px + env(safe-area-inset-bottom));max-width:calc(100% - 16px);overflow-x:auto;scrollbar-width:none;white-space:nowrap}.lab b{display:none}.lab button{flex:none;height:30px;padding:0 10px;font-size:12px}}
+/* settings: a glass pane under its button, like the search results */
+.setp{position:fixed;top:var(--set-top,72px);right:var(--set-right,16px);z-index:55;width:min(372px,calc(100vw - 24px));padding:18px 18px 16px;border-radius:26px;
+  border:1px solid rgba(0,0,0,.08);background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(10px) saturate(1.5);backdrop-filter:blur(10px) saturate(1.5);
+  transform-origin:calc(100% - 22px) 0;animation:srIn .2s ease-out both,srScale .6s linear(0,0.094,0.303,0.54,0.752,0.914,1.02,1.076,1.094,1.089,1.07,1.048,1.027,1.011,1,0.993,0.991,0.991,0.993,0.995,1) both}
+[data-theme="dark"] .setp{border-color:rgba(255,255,255,.18);background:rgba(0,0,0,.6)}
+.setp::before{content:"";position:absolute;inset:0;z-index:-3;border-radius:inherit;box-shadow:var(--shadow-pop);pointer-events:none}
+.setp[hidden]{display:none}
+.setp-t{font-size:15px;font-weight:600;letter-spacing:-.01em;margin:0 0 14px 4px}
+.setp-s+.setp-s{margin-top:16px}
+.setp-h{font-size:12px;font-weight:600;color:var(--ink-2);margin:0 0 7px 4px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;padding:3px;border-radius:999px;background:var(--sunk)}
+.seg button{height:32px;padding:0 4px;border-radius:999px;font-size:12.5px;font-weight:500;color:var(--ink-2);white-space:nowrap;
+  transition:background-color .2s var(--ease),color .2s var(--ease),box-shadow .2s var(--ease)}
+.seg button:not([aria-pressed="true"]):not(:disabled):hover{color:var(--ink);background:rgba(0,0,0,.04)}
+[data-theme="dark"] .seg button:not([aria-pressed="true"]):not(:disabled):hover{background:rgba(255,255,255,.06)}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+[data-theme="dark"] .seg button[aria-pressed="true"]{background:rgba(255,255,255,.2);box-shadow:none}
+.seg button:disabled{opacity:.38;cursor:not-allowed}
+.setp-d{font-size:12px;line-height:1.6;color:var(--mute);margin:8px 4px 0;min-height:3.2em;word-break:auto-phrase;text-wrap:pretty}
+.setp-k{display:flex;flex-wrap:wrap;gap:4px 14px;margin:16px 4px 0;padding-top:12px;border-top:1px solid var(--line);font-size:11.5px;color:var(--mute)}
+.setp-k kbd{font:500 10.5px var(--mono);border:1px solid var(--line-2);border-radius:6px;padding:0 5px;margin-right:5px}
 .kb kbd{font:500 11px var(--mono);border:1px solid var(--line-2);border-radius:7px;padding:1px 7px;background:rgba(255,255,255,.5);justify-self:start;white-space:nowrap}
 [data-theme="dark"] .kb kbd{background:rgba(255,255,255,.06)}
 
@@ -692,6 +700,7 @@ dialog[open] .m{animation:paneIn .2s ease-out both,paneScale .6s linear(0,0.094,
 .intro.play .gb:nth-of-type(2){animation-delay:.76s}
 .intro.play .gb:nth-of-type(3){animation-delay:.8s}
 .intro.play .gb:nth-of-type(4){animation-delay:.84s}
+.intro.play .gb:nth-of-type(5){animation-delay:.88s}
 .intro.play .stage{animation:fadeIn .5s ease-out .15s both}
 @media (max-width:600px){.intro.play .tabs-shell{animation-name:rise}}
 @keyframes bloom{from{opacity:0;transform:scale(.12)}25%{opacity:1}}
@@ -770,7 +779,7 @@ dialog[open] .m{animation:paneIn .2s ease-out both,paneScale .6s linear(0,0.094,
 }
 @media (max-width:600px){
   /* phone: name and buttons on top, the search under them, and the tabs as a floating glass bar at the bottom */
-  .top{grid-template-columns:minmax(0,1fr) repeat(4,auto);grid-template-rows:auto auto;column-gap:6px;row-gap:8px;padding:10px 12px 6px}
+  .top{grid-template-columns:minmax(0,1fr) repeat(5,auto);grid-template-rows:auto auto;column-gap:6px;row-gap:8px;padding:10px 12px 6px}
   .tools{display:contents}
   .brand{grid-column:1;grid-row:1;height:44px;padding-right:14px}
   .gb{grid-row:1;width:40px;height:40px}
@@ -780,9 +789,10 @@ dialog[open] .m{animation:paneIn .2s ease-out both,paneScale .6s linear(0,0.094,
   .prism{inset:4px 12px calc(82px + env(safe-area-inset-bottom))}
   .stage[data-motion="stack"] .prism{top:16px}
   .sr{width:100%}
+  .setp{left:12px;right:12px;width:auto}
   .sr-in{max-height:calc(100dvh - 200px - env(safe-area-inset-bottom))}
 }
-@media (pointer:coarse){.search kbd{display:none}.search input{padding-right:44px}}
+@media (pointer:coarse){.setp-k{display:none}.search kbd{display:none}.search input{padding-right:44px}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
@@ -813,8 +823,10 @@ dialog[open] .m{animation:paneIn .2s ease-out both,paneScale .6s linear(0,0.094,
     <input type="file" id="file" accept=".json,.html,.htm,application/json,text/html" hidden>
     <button class="gb" id="btnHelp" title="使い方とショートカット ( ? )" aria-label="使い方とショートカット"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg></button>
     <button class="gb" id="btnTheme" aria-label="テーマを切り替え"><svg class="i tm" viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="tmA" maskUnits="userSpaceOnUse" x="-4" y="-4" width="32" height="32"><rect x="-4" y="-4" width="32" height="32" fill="#fff"/><circle class="tm-cut" cx="17" cy="7" r="6.8" fill="#000" stroke="none"/></mask><mask id="tmB" maskUnits="userSpaceOnUse" x="-4" y="-4" width="32" height="32"><circle class="tm-core" cx="12" cy="12" r="4.3" fill="#fff" stroke="none"/></mask></defs><circle class="tm-core" cx="12" cy="12" r="4.3" mask="url(#tmA)"/><g mask="url(#tmB)"><circle class="tm-cut" cx="17" cy="7" r="6.8"/></g><g class="tm-rays"><path style="--k:0" d="M12 5.1L12 2.7"/><path style="--k:1" d="M16.88 7.12L18.58 5.42"/><path style="--k:2" d="M18.9 12L21.3 12"/><path style="--k:3" d="M16.88 16.88L18.58 18.58"/><path style="--k:4" d="M12 18.9L12 21.3"/><path style="--k:5" d="M7.12 16.88L5.42 18.58"/><path style="--k:6" d="M5.1 12L2.7 12"/><path style="--k:7" d="M7.12 7.12L5.42 5.42"/></g></svg></button>
+    <button class="gb" id="btnSettings" title="設定" aria-label="設定" aria-expanded="false" aria-controls="setPanel"><svg class="i" viewBox="0 0 24 24"><path d="M4 7.5h8.5M17.5 7.5H20M4 16.5h2.5M11.5 16.5H20"/><circle cx="15" cy="7.5" r="2.5"/><circle cx="9" cy="16.5" r="2.5"/></svg></button>
   </div>
 </header>
+<div class="setp" id="setPanel" role="dialog" aria-label="設定" hidden></div>
 
 <main class="stage" id="stage">
   <div class="prism" id="prism">
@@ -1910,13 +1922,13 @@ const wall=$('.wall'),stkI=$$('#stk>i'),peeks=$$('.peek');
 const DEFAULT_MOTION='morph';
 let tabRects=[];
 const MOTIONS={
-  slide:{label:'スライド',dur:[560,140,980],ease:'out',P:1.6,
+  slide:{label:'スライド',desc:'画面が横に並び、少し傾きながら流れていきます。',dur:[560,140,980],ease:'out',P:1.6,
     paint(d,i,{W,m}){
       const a=Math.abs(d);if(a>=1.7)return null;
       const sg=Math.sign(d),k=Math.min(a,1);
       return {t:`translate3d(${(d*W*1.04).toFixed(1)}px,0,${(-k*W*.2-m*W*.08).toFixed(1)}px) rotateY(${(sg*k*24).toFixed(2)}deg)`,o:clamp(1.7-a,0,1),fog:k*.28,z:100-a*10};
     }},
-  deck:{label:'カード',dur:[600,120,1000],ease:'out',P:1.6,
+  deck:{label:'カード',desc:'いちばん上のカードを払うと、下のカードが現れます。',dur:[600,120,1000],ease:'out',P:1.6,
     paint(d,i,{W,H,m}){
       if(d>=0){if(d>2.4)return null;
         return {t:`translate3d(0,${(d*26).toFixed(1)}px,${(-d*70-m*50).toFixed(1)}px)`,o:clamp(2.4-d,0,1),fog:Math.min(d*.22,.55),z:100-d*10}}
@@ -1924,7 +1936,7 @@ const MOTIONS={
       // flicked off to the left by a thumb: it slides, rises a little and turns about a point below it
       return {t:`translate3d(${(-a*W*1.12).toFixed(1)}px,${(-a*H*.04).toFixed(1)}px,${(a*30-m*50).toFixed(1)}px) rotate(${(-a*13).toFixed(2)}deg)`,origin:'50% 120%',o:clamp((1.15-a)/.35,0,1),z:110+a*5};
     }},
-  page:{label:'ページ',dur:[760,160,1200],ease:'page',P:2.4,
+  page:{label:'ページ',desc:'ノートのページのように、左端を軸にしてめくれます。',dur:[760,160,1200],ease:'page',P:2.4,
     paint(d,i,{W,m}){
       if(d>=0){if(d>2)return null;
         return {t:`translate3d(0,0,${(-d*90-m*W*.05).toFixed(1)}px)`,o:clamp(2-d,0,1),fog:Math.min(d*.3,.6),z:100-d*10}}
@@ -1932,7 +1944,7 @@ const MOTIONS={
       // the page lifts on its left edge and turns over towards you, catching the light as it goes
       return {t:`translate3d(0,0,${(-m*W*.05).toFixed(1)}px) rotateY(${(-a*110).toFixed(2)}deg)`,origin:'0 50%',o:a<.78?1:clamp((1-a)/.22,0,1),fog:Math.min(a*.45,.45),z:110+a*5};
     }},
-  morph:{label:'モーフ',dur:[720,90,940],ease:'morph',P:1.6,direct:true,intro:'tab',
+  morph:{label:'モーフ',desc:'押したタブから画面がしずくのように垂れて、広がります。',dur:[720,90,940],ease:'morph',P:1.6,direct:true,intro:'tab',
     paint(d,i,{W,H,to}){
       const u=Math.abs(d);if(u>=1)return null;
       // like a drop of glass: out of its tab it first falls, narrow, then spreads to fill the pane; going, the reverse
@@ -1943,7 +1955,7 @@ const MOTIONS={
       return {t:`translate(${l.toFixed(1)}px,${tp.toFixed(1)}px) scale(${sx.toFixed(4)},${sy.toFixed(4)})`,origin:'0 0',
         radius:`${(rad/sx).toFixed(2)}px / ${(rad/sy).toFixed(2)}px`,co:clamp((t-.55)/.45,0,1),o:clamp((1-u)/.08,0,1),fog:0,z:i===to?120:100};
     }},
-  stack:{label:'奥行き',dur:[620,190,1250],ease:'push',P:1.45,intro:'stack',
+  stack:{label:'奥行き',desc:'奥に重なったガラスの板が、手前へ飛び去って入れ替わります。',dur:[620,190,1250],ease:'push',P:1.45,intro:'stack',
     paint(d,i,{W,H,m,far}){
       const D=Math.max(330,W*.3),cam=-m*W*.15-far*W*1.15,tilt=m*7+far*13,yaw=-far*16,lift=H*(.05+.1*m+.15*far),drop=far*H*.2;
       let z,y,o,fog,blur=0;
@@ -2062,9 +2074,17 @@ function setMotion(key,demo){
   if(!MOTIONS[key])return;
   S.settings.motion=key;save();ST=MOTIONS[key];stage.dataset.motion=key;
   if(!is3d)measure();
-  $$('[data-motion-pick]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.motionPick===key?'true':'false'));
+  paintSettings();
   if(GL)requestAnimationFrame(()=>GL.remeasure());
-  if(demo)setTimeout(()=>select(at()+1),60);
+  if(demo)motionDemo();
+}
+/* trying a motion: the pane goes to the next screen and comes back, so you see both directions */
+let demoT=0,demoHome=null;
+function motionDemo(){
+  clearTimeout(demoT);
+  if(demoHome==null)demoHome=at();
+  const h=demoHome;
+  demoT=setTimeout(()=>{select(h+1);demoT=setTimeout(()=>{demoHome=null;select(h)},ST.dur[0]+560)},60);
 }
 const motionPicks=()=>Object.entries(MOTIONS).map(([k,v])=>`<button type="button" data-motion-pick="${k}" aria-pressed="${ST===v}">${v.label}</button>`).join('');
 document.addEventListener('click',e=>{const b=e.target.closest('[data-motion-pick]');if(b)setMotion(b.dataset.motionPick,true)});
@@ -3114,6 +3134,7 @@ function paintWall(){
   const key=pal?pal.join():'';
   const b=$('#wallBtn');b.setAttribute('aria-pressed',mine?'true':'false');b.disabled=!S.colors.length;
   if(GL&&GL.has(b))GL.glass(b,mine?'tinted':'button');
+  if(!document.getElementById('setPanel').hidden)paintSettings();
   if(key===wallKey)return;wallKey=key;
   $$('.wall i').forEach((el,i)=>{el.style.background=pal?pal[i%pal.length]:''});
   if(GL)requestAnimationFrame(()=>GL.remeasure());
@@ -3168,8 +3189,7 @@ function showHelp(){
       <kbd>T</kbd><span>テーマを切り替え</span>
       <kbd>?</kbd><span>このヘルプ</span>
       <kbd>⌘/Ctrl + Enter</kbd><span>ダイアログで保存</span></div>
-    <div class="mo"><span>切り替えの動き</span>${motionPicks()}</div>
-    <p class="hint">・見出しを左右にドラッグするか、トラックパッドで横にスワイプすると次の画面へ移ります。左上の重なったアイコンを押しても次へ進みます。移り方は上の「切り替えの動き」か M キーで選べます。<br>
+    <p class="hint">・見出しを左右にドラッグするか、トラックパッドで横にスワイプすると次の画面へ移ります。左上の重なったアイコンを押しても次へ進みます。移り方は右上の設定ボタン（つまみの形のアイコン）か M キーで選べます。<br>
     ・リンクはカテゴリーの欄に URL を貼って Enter。「タイトル URL」の形でも書けます。ブラウザのアドレスバーやリンクをカテゴリーへドラッグしても追加できます。<br>
     ・リンク、カテゴリー、Todo、色はドラッグで並べ替え。リンクは別のカテゴリーへも移せます。<br>
     ・名刺は写真から追加できます（撮る・選ぶ・ページにドロップ・貼り付け）。四隅を合わせると、まっすぐな名刺に補正します。名刺をクリックすると手に取れて、ドラッグで回す・クリックで裏返す・← → で次の名刺へ。<br>
@@ -3178,6 +3198,7 @@ function showHelp(){
 $('#btnHelp').onclick=showHelp;
 function newHere(){[()=>editLink(null),()=>$('#todoIn').focus(),()=>editCard(),()=>{hexIn.focus();hexIn.select()}][cur]()}
 document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!setPanel.hidden){e.preventDefault();showSettings(false);setBtn.focus();return}
   const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||e.target.isContentEditable;
   if(e.key==='k'&&(e.metaKey||e.ctrlKey)&&!vw.open&&!scanDlg.open){e.preventDefault();qIn.focus();qIn.select();return}
   if(typing||dlg.open||vw.open||scanDlg.open||e.metaKey||e.ctrlKey||e.altKey)return;
@@ -3197,14 +3218,43 @@ document.addEventListener('paste',e=>{
 });
 addEventListener('storage',e=>{if(e.key===KEY){const t=S.settings.tab;S=load();S.settings.tab=t;renderAll()}});
 
-/* ================================================================ the motion lab (only in desk-lab.html) */
-if(window.DESK_LAB){
-  const bar=document.createElement('div');bar.className='lab';bar.setAttribute('data-glass-skip','');
-  bar.innerHTML=`<b>切り替え</b>${motionPicks()}<button type="button" class="play" title="4画面を順に見る">▶ 通しで見る</button>`;
-  document.body.append(bar);
-  let tour=0;
-  bar.querySelector('.play').onclick=()=>{clearInterval(tour);let n=0;select(at()+1);tour=setInterval(()=>{if(++n>=4){clearInterval(tour);return}select(at()+1)},1500)};
+/* ================================================================ settings */
+const setPanel=$('#setPanel'),setBtn=$('#btnSettings');
+setPanel.innerHTML=`<h2 class="setp-t">設定</h2>
+  <div class="setp-s"><div class="setp-h" id="setMo">画面の切り替わり方</div><div class="seg" role="group" aria-labelledby="setMo">${motionPicks()}</div><p class="setp-d" id="moDesc"></p></div>
+  <div class="setp-s"><div class="setp-h" id="setTh">テーマ</div><div class="seg" role="group" aria-labelledby="setTh"><button type="button" data-theme-pick="light">ライト</button><button type="button" data-theme-pick="dark">ダーク</button></div></div>
+  <div class="setp-s"><div class="setp-h" id="setWa">壁紙</div><div class="seg" role="group" aria-labelledby="setWa"><button type="button" data-wall-pick="default">いつもの色</button><button type="button" data-wall-pick="palette">保存した色</button></div></div>
+  <p class="setp-k"><span><kbd>M</kbd>動きを順に変える</span><span><kbd>T</kbd>テーマ</span></p>`;
+function paintSettings(){
+  const pr=(sel,on)=>setPanel.querySelectorAll(sel).forEach(b=>b.setAttribute('aria-pressed',on(b)?'true':'false'));
+  pr('[data-motion-pick]',b=>MOTIONS[b.dataset.motionPick]===ST);
+  pr('[data-theme-pick]',b=>b.dataset.themePick===(S.settings.theme==='dark'?'dark':'light'));
+  const mine=S.settings.wall==='palette'&&S.colors.length>0;
+  pr('[data-wall-pick]',b=>(b.dataset.wallPick==='palette')===mine);
+  const wp=setPanel.querySelector('[data-wall-pick="palette"]');wp.disabled=!S.colors.length;wp.title=S.colors.length?'':'カラーで色を保存すると選べます';
+  $('#moDesc').textContent=ST.desc||'';
 }
+function placeSettings(){
+  const r=setBtn.getBoundingClientRect();
+  setPanel.style.setProperty('--set-top',`${Math.round(r.bottom+10)}px`);
+  setPanel.style.setProperty('--set-right',`${Math.max(12,Math.round(innerWidth-r.right))}px`);
+}
+function showSettings(on){
+  if(on===!setPanel.hidden)return;
+  if(on){paintSettings();placeSettings()}
+  setPanel.hidden=!on;setBtn.setAttribute('aria-expanded',on?'true':'false');
+  if(GL)on?GL.glass(setPanel,'pane'):GL.off(setPanel);
+  if(on)requestAnimationFrame(()=>setPanel.querySelector('[aria-pressed="true"]').focus({preventScroll:true}));
+}
+setBtn.onclick=()=>showSettings(setPanel.hidden);
+setPanel.addEventListener('click',e=>{
+  const t=e.target.closest('[data-theme-pick]');
+  if(t&&t.dataset.themePick!==(S.settings.theme==='dark'?'dark':'light'))tmBtn.click();
+  const w=e.target.closest('[data-wall-pick]');
+  if(w&&!w.disabled&&(w.dataset.wallPick==='palette')!==(S.settings.wall==='palette'&&S.colors.length>0))$('#wallBtn').click();
+});
+document.addEventListener('pointerdown',e=>{if(!setPanel.hidden&&!setPanel.contains(e.target)&&!setBtn.contains(e.target))showSettings(false)},true);
+addEventListener('resize',()=>{if(!setPanel.hidden)placeSettings()});
 
 /* ================================================================ boot */
 function renderAll(){renderLinks();renderTodos();renderCards();renderColors();renderTabs()}
