@@ -243,7 +243,9 @@ select.field{padding-right:28px}
 
 /* ============================================================ stage: four sheets of glass, one behind another */
 .stage{position:relative;min-height:0}
-.prism{position:absolute;inset:18px 20px 20px;perspective-origin:50% 20%}
+.prism{position:absolute;inset:4px 20px 20px;perspective-origin:50% 45%}
+.stage[data-motion="stack"] .prism{top:18px;perspective-origin:50% 20%}
+.stage:not([data-motion="stack"]) .peeks{display:none}
 .is-3d .prism{perspective:var(--P,1800px);pointer-events:none}
 /* at rest, the sheets still to come show their top edges behind the one in front */
 .peeks{position:absolute;inset:0;pointer-events:none}
@@ -644,6 +646,19 @@ dialog[open] .m{animation:paneIn .2s ease-out both,paneScale .6s linear(0,0.094,
 .cs input:checked+span{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--c)}
 .cs input:focus-visible+span{outline:2px solid var(--action);outline-offset:5px}
 .kb{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;align-items:center;font-size:13px}
+.mo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:14px 0 2px;font-size:13px}
+.mo>span{margin-right:6px;font-weight:600}
+.mo button{height:32px;padding:0 13px;border-radius:999px;border:1px solid var(--line-2);font-size:12.5px;font-weight:500;color:var(--ink-2);transition:background-color .2s var(--ease),border-color .2s var(--ease),color .2s var(--ease)}
+.mo button:hover{background:var(--sunk)}
+.mo button[aria-pressed="true"]{background:var(--action-fill);border-color:var(--action-fill);color:#fff}
+.lab{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:65;display:flex;align-items:center;gap:4px;padding:5px;border-radius:999px;
+  background:rgba(20,20,22,.82);color:#fff;box-shadow:0 18px 40px -14px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.lab b{font:500 11px var(--mono);letter-spacing:.04em;opacity:.6;padding:0 10px 0 12px}
+.lab button{height:34px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:600;color:rgba(255,255,255,.78)}
+.lab button:hover{background:rgba(255,255,255,.1);color:#fff}
+.lab button[aria-pressed="true"]{background:#fff;color:#111}
+.lab .play{margin-left:4px;background:rgba(255,255,255,.14);color:#fff}
+@media (max-width:600px){.lab{bottom:auto;top:calc(4px + env(safe-area-inset-top));flex-wrap:wrap;justify-content:center;width:calc(100% - 16px)}.lab b{display:none}.lab button{height:30px;padding:0 10px;font-size:12px}}
 .kb kbd{font:500 11px var(--mono);border:1px solid var(--line-2);border-radius:7px;padding:1px 7px;background:rgba(255,255,255,.5);justify-self:start;white-space:nowrap}
 [data-theme="dark"] .kb kbd{background:rgba(255,255,255,.06)}
 
@@ -762,7 +777,8 @@ dialog[open] .m{animation:paneIn .2s ease-out both,paneScale .6s linear(0,0.094,
   .search{grid-column:1/-1;grid-row:2;width:auto;height:44px;margin:0}
   .tabs-dock{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:64px 0 calc(14px + env(safe-area-inset-bottom));overflow:clip;pointer-events:none}
   .tabs-shell{pointer-events:auto}
-  .prism{inset:16px 12px calc(82px + env(safe-area-inset-bottom))}
+  .prism{inset:4px 12px calc(82px + env(safe-area-inset-bottom))}
+  .stage[data-motion="stack"] .prism{top:16px}
   .sr{width:100%}
   .sr-in{max-height:calc(100dvh - 200px - env(safe-area-inset-bottom))}
 }
@@ -1879,18 +1895,71 @@ function bezier(x1,y1,x2,y2){
   const D=(u,a,b)=>3*a*(1-u)*(1-u)+6*(b-a)*u*(1-u)+3*(1-b)*u*u;
   return t=>{if(t<=0)return 0;if(t>=1)return 1;let u=t;for(let i=0;i<8;i++){const x=B(u,x1,x2)-t,d=D(u,x1,x2);if(Math.abs(x)<1e-5||Math.abs(d)<1e-6)break;u-=x/d}return B(clamp(u,0,1),y1,y2)};
 }
-const EASE={io:bezier(.65,0,.35,1),out:bezier(.2,.8,.2,1),enter:bezier(.22,1,.36,1),push:bezier(.55,0,.12,1)};
+const EASE={io:bezier(.65,0,.35,1),out:bezier(.2,.8,.2,1),enter:bezier(.22,1,.36,1),push:bezier(.55,0,.12,1),page:bezier(.5,0,.18,1),morph:bezier(.45,0,.1,1)};
 
-/* The four tools are four sheets of glass, one behind another. pos is where the eye is: 0 looks at the first
-   sheet, 1.5 is half way from the second to the third. A sheet still to come waits behind, a little higher and
-   deeper in haze; a sheet you leave flies past the eye, blurring, and is gone. While they travel the camera
-   draws back and tips down so the stack shows its depth. At rest only the front sheet is drawn, and it is glass. */
+/* The four tools are four panes, and how one pane gives way to the next is a choice (S.settings.motion):
+   slide  - the panes stand side by side and turn a little as they pass, like a carousel
+   deck   - a pile of cards: the top one is flicked off to the side, the next is underneath
+   page   - pages of a notebook: the top one turns over on its left edge
+   morph  - the pane shrinks back into its own tab, and the next one grows out of its tab, like a drop of glass
+   stack  - sheets of glass one behind another: the front one flies past the eye
+   pos is where you are: 0 is the first pane, 1.5 half way from the second to the third. Each motion paints a pane
+   from d, how far it is from pos. At rest only the pane you are on is drawn, flat, and it is glass. */
 let cur=S.settings.tab,pos=cur,anim=null,drag=null,is3d=false,raf=0,W=1000,H=700;
 const wall=$('.wall'),stkI=$$('#stk>i'),peeks=$$('.peek');
+const DEFAULT_MOTION='morph';
+let tabRects=[];
+const MOTIONS={
+  slide:{label:'スライド',dur:[560,140,980],ease:'out',P:1.6,
+    paint(d,i,{W,m}){
+      const a=Math.abs(d);if(a>=1.7)return null;
+      const sg=Math.sign(d),k=Math.min(a,1);
+      return {t:`translate3d(${(d*W*1.04).toFixed(1)}px,0,${(-k*W*.2-m*W*.08).toFixed(1)}px) rotateY(${(sg*k*24).toFixed(2)}deg)`,o:clamp(1.7-a,0,1),fog:k*.28,z:100-a*10};
+    }},
+  deck:{label:'カード',dur:[600,120,1000],ease:'out',P:1.6,
+    paint(d,i,{W,H,m}){
+      if(d>=0){if(d>2.4)return null;
+        return {t:`translate3d(0,${(d*26).toFixed(1)}px,${(-d*70-m*50).toFixed(1)}px)`,o:clamp(2.4-d,0,1),fog:Math.min(d*.22,.55),z:100-d*10}}
+      const a=-d;if(a>1.15)return null;
+      // flicked off to the left by a thumb: it slides, rises a little and turns about a point below it
+      return {t:`translate3d(${(-a*W*1.12).toFixed(1)}px,${(-a*H*.04).toFixed(1)}px,${(a*30-m*50).toFixed(1)}px) rotate(${(-a*13).toFixed(2)}deg)`,origin:'50% 120%',o:clamp((1.15-a)/.35,0,1),z:110+a*5};
+    }},
+  page:{label:'ページ',dur:[760,160,1200],ease:'page',P:2.4,
+    paint(d,i,{W,m}){
+      if(d>=0){if(d>2)return null;
+        return {t:`translate3d(0,0,${(-d*90-m*W*.05).toFixed(1)}px)`,o:clamp(2-d,0,1),fog:Math.min(d*.3,.6),z:100-d*10}}
+      const a=-d;if(a>=1)return null;
+      // the page lifts on its left edge and turns over towards you, catching the light as it goes
+      return {t:`translate3d(0,0,${(-m*W*.05).toFixed(1)}px) rotateY(${(-a*110).toFixed(2)}deg)`,origin:'0 50%',o:a<.78?1:clamp((1-a)/.22,0,1),fog:Math.min(a*.45,.45),z:110+a*5};
+    }},
+  morph:{label:'モーフ',dur:[720,90,940],ease:'morph',P:1.6,direct:true,intro:'tab',
+    paint(d,i,{W,H,to}){
+      const u=Math.abs(d);if(u>=1)return null;
+      // like a drop of glass: out of its tab it first falls, narrow, then spreads to fill the pane; going, the reverse
+      const r=tabRects[i]||{x:W/2-60,y:-56,w:120,h:40},t=1-u,sm=x=>x*x*(3-2*x);
+      const th=sm(clamp(t/.62,0,1)),tw=sm(clamp((t-.22)/.78,0,1));
+      const l=r.x+(0-r.x)*tw,w=r.w+(W-r.w)*tw,tp=r.y+(0-r.y)*th,h=r.h+(H-r.h)*th,sx=w/W,sy=h/H;
+      const rad=r.h/2+(28-r.h/2)*Math.min(tw,th);
+      return {t:`translate(${l.toFixed(1)}px,${tp.toFixed(1)}px) scale(${sx.toFixed(4)},${sy.toFixed(4)})`,origin:'0 0',
+        radius:`${(rad/sx).toFixed(2)}px / ${(rad/sy).toFixed(2)}px`,co:clamp((t-.55)/.45,0,1),o:clamp((1-u)/.08,0,1),fog:0,z:i===to?120:100};
+    }},
+  stack:{label:'奥行き',dur:[620,190,1250],ease:'push',P:1.45,intro:'stack',
+    paint(d,i,{W,H,m,far}){
+      const D=Math.max(330,W*.3),cam=-m*W*.15-far*W*1.15,tilt=m*7+far*13,yaw=-far*16,lift=H*(.05+.1*m+.15*far),drop=far*H*.2;
+      let z,y,o,fog,blur=0;
+      if(d>=0){z=-d*D;y=-d*lift;o=clamp((3.3+far*4-d)/1.3,0,1);fog=clamp(d*.26*(1-far*.45),0,.78)}
+      else{const a=-d;z=a*D*1.8;y=a*H*.1;o=clamp(1-a*2.6,0,1);fog=0;blur=Math.min(16,a*36)}
+      return {t:`translate3d(0,${drop.toFixed(1)}px,${cam.toFixed(1)}px) rotateX(${tilt.toFixed(2)}deg)${yaw?` rotateY(${yaw.toFixed(2)}deg)`:''} translate3d(0,${y.toFixed(1)}px,${z.toFixed(1)}px)`,o,fog,blur,z:60-d*10};
+    }},
+};
+let ST=MOTIONS[S.settings.motion]||MOTIONS[DEFAULT_MOTION];
+stage.dataset.motion=MOTIONS[S.settings.motion]?S.settings.motion:DEFAULT_MOTION;
 const fogs=faces.map(f=>{const g=document.createElement('i');g.className='fog';g.setAttribute('aria-hidden','true');g.setAttribute('data-glass-skip','');f.append(g);return g});
 function measure(){
   W=prism.clientWidth||1000;H=prism.clientHeight||700;
-  prism.style.setProperty('--P',Math.round(Math.max(1500,W*1.45))+'px');
+  prism.style.setProperty('--P',Math.round(Math.max(1500,W*ST.P))+'px');
+  const pr=prism.getBoundingClientRect();
+  tabRects=tabBtns.map(b=>{const r=b.getBoundingClientRect();return {x:r.left-pr.left,y:r.top-pr.top,w:r.width,h:r.height}});
 }
 const idxOf=p=>clamp(Math.round(p),0,3);
 const at=()=>anim?anim.to:idxOf(pos);
@@ -1904,24 +1973,36 @@ function motionAmount(){
   if(anim&&anim.boost){const p=clamp((performance.now()-anim.t0)/anim.dur,0,1);m=Math.max(m,1-EASE.io(clamp(p*1.1,0,1)))}
   return m;
 }
+// how far pane i is from where you are. The morph goes straight from one pane to another, however far apart
+function dOf(i){
+  if(!ST.direct||!anim||Math.abs(anim.to-anim.from)<=1)return i-pos;
+  const A=Math.round(anim.from),B=anim.to,k=clamp((pos-anim.from)/(anim.to-anim.from),0,1),sg=Math.sign(B-A);
+  return i===A?-k*sg:i===B?(1-k)*sg:9;
+}
+function put(f,i,r){
+  const st=f.style;
+  if(!r||r.o<.01){st.visibility='hidden';return}
+  st.visibility='visible';st.zIndex=Math.round(r.z??60);st.opacity=(r.o??1).toFixed(3);
+  st.transform=r.t||'';st.transformOrigin=r.origin||'';st.borderRadius=r.radius||'';
+  st.filter=r.blur>.4?`blur(${r.blur.toFixed(1)}px)`:'';
+  fogs[i].style.opacity=(r.fog||0).toFixed(3);
+  const co=r.co??1;
+  if(co!==f._co){f._co=co;for(const c of f.children)if(c!==fogs[i])c.style.opacity=co<1?co.toFixed(3):''}
+}
 function render3d(){
   const m=motionAmount();
   let far=0;
-  if(anim&&anim.intro)far=1-EASE.enter(clamp((performance.now()-anim.t0)/(anim.dur*.9),0,1));
-  const D=Math.max(330,W*.3),cam=-m*W*.15-far*W*1.15,tilt=m*7+far*13,yaw=-far*16,lift=H*(.05+.1*m+.15*far),drop=far*H*.2;
-  faces.forEach((f,i)=>{
-    const d=i-pos;let z,y,o,fog,blur=0;
-    if(d>=0){z=-d*D;y=-d*lift;o=clamp((3.3+far*4-d)/1.3,0,1);fog=clamp(d*.26*(1-far*.45),0,.78)}
-    else{const a=-d;z=a*D*1.8;y=a*H*.1;o=clamp(1-a*2.6,0,1);fog=0;blur=Math.min(16,a*36)}
-    if(o<.01){f.style.visibility='hidden';return}
-    f.style.visibility='visible';
-    f.style.zIndex=Math.round(60-d*10);
-    f.style.opacity=o.toFixed(3);
-    f.style.transform=`translate3d(0,${drop.toFixed(1)}px,${cam.toFixed(1)}px) rotateX(${tilt.toFixed(2)}deg)${yaw?` rotateY(${yaw.toFixed(2)}deg)`:''} translate3d(0,${y.toFixed(1)}px,${z.toFixed(1)}px)`;
-    f.style.filter=blur>.4?`blur(${blur.toFixed(1)}px)`:'';
-    fogs[i].style.opacity=fog.toFixed(3);
-  });
-  // the wallpaper leans in a touch while you travel, and settles with the stack
+  if(anim&&anim.intro)far=(anim.farK||1)*(1-EASE.enter(clamp((performance.now()-anim.t0)/(anim.dur*.9),0,1)));
+  const c={W,H,m,far,to:anim?anim.to:Math.round(pos)};
+  if(anim&&anim.intro&&ST.intro!=='stack'){
+    // the opening for the other motions: your pane grows out of its tab (morph) or flies in from far off and lands
+    faces.forEach((f,i)=>{
+      if(i!==cur)put(f,i,null);
+      else if(ST.intro==='tab')put(f,i,ST.paint(far,i,c));
+      else put(f,i,{t:`translate3d(0,${(far*H*.14).toFixed(1)}px,${(-far*W*1.1).toFixed(1)}px) rotateX(${(far*18).toFixed(2)}deg) rotateY(${(-far*14).toFixed(2)}deg)`,o:clamp((1-far)*2.2,0,1),z:60});
+    });
+  }else faces.forEach((f,i)=>put(f,i,ST.paint(dOf(i),i,c)));
+  // the wallpaper leans in a touch while you travel, and settles with the panes
   wall.style.transform=m>.002?`scale(${(1+m*.03).toFixed(4)})`:'';
 }
 function paintChrome(){
@@ -1961,8 +2042,10 @@ function settle(){
   wall.style.transform='';
   faces.forEach((f,i)=>{
     const on=i===cur;f.hidden=!on;f.inert=!on;
-    for(const k of ['visibility','z-index','opacity','transform','filter'])f.style.removeProperty(k);
+    for(const k of ['visibility','z-index','opacity','transform','transform-origin','border-radius','filter'])f.style.removeProperty(k);
     fogs[i].style.opacity='';
+    if(f._co!==undefined&&f._co!==1)for(const c of f.children)c.style.opacity='';
+    f._co=1;
   });
   paintPeeks();
   faceGlass(cur);
@@ -1975,6 +2058,16 @@ function paintPeeks(){
   peeks.forEach((b,k)=>{const t=TABS[cur+1+k];b.title=t?`${t.label} へ${k?'':' ( ] )'}`:''});
 }
 peeks.forEach((b,k)=>b.onclick=()=>select(cur+1+k));
+function setMotion(key,demo){
+  if(!MOTIONS[key])return;
+  S.settings.motion=key;save();ST=MOTIONS[key];stage.dataset.motion=key;
+  if(!is3d)measure();
+  $$('[data-motion-pick]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.motionPick===key?'true':'false'));
+  if(GL)requestAnimationFrame(()=>GL.remeasure());
+  if(demo)setTimeout(()=>select(at()+1),60);
+}
+const motionPicks=()=>Object.entries(MOTIONS).map(([k,v])=>`<button type="button" data-motion-pick="${k}" aria-pressed="${ST===v}">${v.label}</button>`).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-motion-pick]');if(b)setMotion(b.dataset.motionPick,true)});
 let lensAt=null;
 function syncTabs(target=cur){
   tabBtns.forEach((b,i)=>{b.setAttribute('aria-selected',i===target);b.tabIndex=i===target?0:-1});
@@ -1982,11 +2075,12 @@ function syncTabs(target=cur){
   if(GL&&lensAt!==target){lensAt=target;GL.lens(tabsEl,target)}
 }
 let pendingFocus=null;
-function goTo(to,{dur,ease='push',boost=false,intro=false}={}){
+function goTo(to,{dur,ease,boost=false,intro=false,farK=1}={}){
   if(RM.matches){pos=to;anim=null;paintChrome();settle();return}
   enter3d();
-  dur=dur??clamp(620+Math.abs(to-pos)*190,640,1250);
-  anim={from:pos,to,t0:performance.now(),dur,ease:EASE[ease],boost,intro};
+  const [d0,dk,dmax]=ST.dur;
+  dur=dur??clamp(d0+Math.max(0,Math.abs(to-pos)-1)*dk,d0*.7,dmax);
+  anim={from:pos,to,t0:performance.now(),dur,ease:EASE[ease||ST.ease],boost,intro,farK};
   syncTabs(idxOf(to));
   tick();
 }
@@ -3070,10 +3164,12 @@ function showHelp(){
       <kbd>[ ]</kbd><span>前へ / 次へ</span>
       <kbd>/</kbd><span>検索（⌘K / Ctrl+K でも）。↑↓ で選び Enter で開く・コピー</span>
       <kbd>N</kbd><span>いま見ている画面に新しく追加</span>
+      <kbd>M</kbd><span>切り替えの動きを変える</span>
       <kbd>T</kbd><span>テーマを切り替え</span>
       <kbd>?</kbd><span>このヘルプ</span>
       <kbd>⌘/Ctrl + Enter</kbd><span>ダイアログで保存</span></div>
-    <p class="hint">・4つの画面は奥へ重なったガラスです。見出しを左右にドラッグするか、トラックパッドで横にスワイプすると、手前のガラスが飛び去って次のガラスが前に出てきます。左上の重なったアイコンや、後ろに覗いているガラスの縁を押しても次へ進みます。<br>
+    <div class="mo"><span>切り替えの動き</span>${motionPicks()}</div>
+    <p class="hint">・見出しを左右にドラッグするか、トラックパッドで横にスワイプすると次の画面へ移ります。左上の重なったアイコンを押しても次へ進みます。移り方は上の「切り替えの動き」か M キーで選べます。<br>
     ・リンクはカテゴリーの欄に URL を貼って Enter。「タイトル URL」の形でも書けます。ブラウザのアドレスバーやリンクをカテゴリーへドラッグしても追加できます。<br>
     ・リンク、カテゴリー、Todo、色はドラッグで並べ替え。リンクは別のカテゴリーへも移せます。<br>
     ・名刺は写真から追加できます（撮る・選ぶ・ページにドロップ・貼り付け）。四隅を合わせると、まっすぐな名刺に補正します。名刺をクリックすると手に取れて、ドラッグで回す・クリックで裏返す・← → で次の名刺へ。<br>
@@ -3093,12 +3189,22 @@ document.addEventListener('keydown',e=>{
   else if(k==='['){e.preventDefault();select(at()-1)}
   else if(k==='n'||k==='N'){e.preventDefault();if(!is3d)newHere();else pendingFocus=newHere}
   else if(k==='t'||k==='T'){e.preventDefault();$('#btnTheme').click()}
+  else if(k==='m'||k==='M'){e.preventDefault();const ks=Object.keys(MOTIONS),nk=ks[(ks.indexOf(stage.dataset.motion)+1)%ks.length];setMotion(nk,true);toast(`切り替えの動き: ${MOTIONS[nk].label}`)}
 });
 document.addEventListener('paste',e=>{
   if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName)||e.target.isContentEditable||dlg.open||vw.open||scanDlg.open)return;
   const f=[...(e.clipboardData&&e.clipboardData.files||[])].find(x=>x.type.startsWith('image/'));if(!f)return;e.preventDefault();takeFiles([f]);
 });
 addEventListener('storage',e=>{if(e.key===KEY){const t=S.settings.tab;S=load();S.settings.tab=t;renderAll()}});
+
+/* ================================================================ the motion lab (only in desk-lab.html) */
+if(window.DESK_LAB){
+  const bar=document.createElement('div');bar.className='lab';bar.setAttribute('data-glass-skip','');
+  bar.innerHTML=`<b>切り替え</b>${motionPicks()}<button type="button" class="play" title="4画面を順に見る">▶ 通しで見る</button>`;
+  document.body.append(bar);
+  let tour=0;
+  bar.querySelector('.play').onclick=()=>{clearInterval(tour);let n=0;select(at()+1);tour=setInterval(()=>{if(++n>=4){clearInterval(tour);return}select(at()+1)},1500)};
+}
 
 /* ================================================================ boot */
 function renderAll(){renderLinks();renderTodos();renderCards();renderColors();renderTabs()}
@@ -3115,18 +3221,19 @@ function headerGlass(){
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>GL.remeasure());
 }
 /* the entrance. The first visit of a session gets the whole opening: the wallpaper blooms, the bar drops in,
-   and the stack of glass flies in from far off, the sheets before yours rushing past, and yours lands. Only then does it all turn to glass
+   and your pane arrives the way your chosen motion moves (the stack flies in whole, the morph grows out of its tab). Only then does it all turn to glass
    (the glass pictures the page as it stands, so it waits for the page to stop moving). Later loads: a short turn-in. */
 const root=document.documentElement;
 requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.add('tm-on')));
 if(root.classList.contains('intro')){
   try{sessionStorage.setItem('desk.intro','1')}catch(_){}
-  pos=cur-3.4;anim={from:pos,to:cur,t0:performance.now(),dur:2100,ease:EASE.enter,boost:true,intro:true};enter3d();render3d();anim=null;
-  requestAnimationFrame(()=>{root.classList.add('play');goTo(cur,{dur:2100,ease:'enter',boost:true,intro:true})});
+  const big=ST.intro==='stack',dur=big?2100:1500;
+  pos=big?cur-3.4:cur;anim={from:pos,to:cur,t0:performance.now(),dur,ease:EASE.enter,boost:true,intro:true};enter3d();render3d();anim=null;
+  requestAnimationFrame(()=>{root.classList.add('play');goTo(cur,{dur,ease:'enter',boost:true,intro:true})});
   setTimeout(()=>{root.classList.remove('intro','play');headerGlass();if(GL)requestAnimationFrame(()=>GL.remeasure())},2250);
 }else{
   headerGlass();
-  if(!RM.matches){pos=cur-.5;enter3d();goTo(cur,{dur:1150,ease:'enter',boost:true})}
+  if(!RM.matches){if(ST.intro==='stack'){pos=cur-.5;enter3d();goTo(cur,{dur:1150,ease:'enter',boost:true})}else{enter3d();goTo(cur,{dur:1000,ease:'enter',boost:true,intro:true,farK:ST.intro==='tab'?.6:.3})}}
   else faceGlass(cur);
 }
 })();
