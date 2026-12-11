@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja" data-theme="light">
+<html lang="ja" data-theme="light" data-sky="day">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -89,6 +89,50 @@ svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .wall i:nth-child(5){width:20vmax;height:20vmax;right:8vw;bottom:-8vmax;background:var(--w5)}
 .wall b{position:absolute;inset:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:44px 44px;background-position:-1px -1px}
 ::selection{background:var(--action-soft)}
+
+/* ============================================================ the garden: raked sand seen through smoked glass */
+/* The default wallpaper is a dry garden drawn once into a canvas (see "the garden" in the script); without WebGL2
+   it is a plain raked pattern. Under it the glass is smoked and clear, the type white, and amber marks the time
+   and the score, the way a lamp would. The theme turns the garden from day to night; the glass stays smoked. */
+.garden{position:absolute;inset:0;width:100%;height:100%;display:none}
+[data-wall="garden"][data-sky="day"] .garden.day,[data-wall="garden"][data-sky="night"] .garden.night{display:block}
+[data-wall="garden"] .wall i,[data-wall="garden"] .wall b{display:none}
+[data-wall="garden"] .wall{background:repeating-linear-gradient(177deg,#9a8e7f 0,#9a8e7f 5px,#6d6357 10px,#4f473f 12px,#9a8e7f 19px),#80766a}
+[data-wall="garden"] .wall::after{content:"";position:absolute;inset:0;background:radial-gradient(130% 95% at 40% 32%,transparent 30%,rgba(20,16,12,.6))}
+[data-wall="garden"][data-sky="night"] .wall{background:repeating-linear-gradient(177deg,#3a4150 0,#3a4150 5px,#262b36 10px,#191c24 12px,#3a4150 19px),#2c323d}
+[data-wall="garden"] .wall:has(.garden)::after{display:none}
+[data-wall="garden"]{
+  --ground:#221f1b;
+  --bg:#1a1815; --surface:#27241f; --pane:rgba(11,10,9,.6); --sunk:rgba(255,248,238,.075);
+  --line:rgba(255,248,238,.1); --line-2:rgba(255,248,238,.2);
+  --ink:#f8f5f0; --ink-2:#e6e1d9; --mute:rgba(246,240,232,.66); --faint:rgba(246,240,232,.42);
+  --amber:#edba6b;
+  --action:#edba6b; --action-fill:#f7f3ec; --action-ink:#17130f; --action-soft:rgba(237,186,107,.17);
+  --focus:#f3c47f; --hl:#3a352e;
+  --card-back:#f5f1ea; --card-back-ink:#15120e;
+  --shadow:0 18px 40px rgba(0,0,0,.28),0 30px 70px rgba(0,0,0,.22);
+}
+[data-wall="garden"][data-sky="night"]{--amber:#e9c48a;--action:#e9c48a;--action-soft:rgba(233,196,138,.16);--focus:#ecc995}
+[data-wall="garden"] .face{border-color:rgba(255,250,242,.3);background:rgba(16,14,12,.36);-webkit-backdrop-filter:blur(1.2px) saturate(1.1);backdrop-filter:blur(1.2px) saturate(1.1)}
+[data-wall="garden"] .is-3d .face{background:#1c1916;border-color:rgba(255,250,242,.15);box-shadow:0 40px 90px -30px rgba(0,0,0,.8)}
+[data-wall="garden"] .card{background:var(--pane);border-color:rgba(255,248,238,.085);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+[data-wall="garden"] :is(.mc-new,.mc-grid>.empty){background:var(--pane);border-color:rgba(255,248,238,.22);border-radius:12px;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+[data-wall="garden"] .is-3d :is(.card,.mc-new,.mc-grid>.empty){-webkit-backdrop-filter:none;backdrop-filter:none}
+[data-wall="garden"] .fh{text-shadow:0 1px 16px rgba(0,0,0,.4)}
+[data-wall="garden"] .fh-n{font:600 10px/1 var(--font);letter-spacing:.26em;color:rgba(248,243,236,.72);margin-bottom:10px}
+[data-wall="garden"] .fh-n::before{content:"";display:block;width:46px;height:2px;margin-bottom:9px;background:radial-gradient(circle,rgba(248,243,236,.55) .9px,transparent 1.2px) 0 50%/5px 2px repeat-x}
+[data-wall="garden"] .fh h2{font-weight:600;letter-spacing:-.005em}
+[data-wall="garden"] .clock{color:var(--amber);font-weight:600;border-left-color:rgba(255,248,238,.18)}
+[data-wall="garden"] .ring-c b{color:var(--amber)}
+[data-wall="garden"] .stat b{color:#fbf8f3}
+[data-wall="garden"] .tab[aria-selected="true"]{color:#fff}
+[data-wall="garden"] .brand,[data-wall="garden"] .tabs-shell,[data-wall="garden"] .search{border-color:rgba(255,250,242,.16);background:rgba(16,14,12,.5)}
+[data-wall="garden"] .gb{border-color:rgba(255,250,242,.16);background:rgba(16,14,12,.42)}
+[data-wall="garden"] .add{background:rgba(255,248,238,.06);border-color:rgba(255,248,238,.16)}
+[data-wall="garden"] .field{background:rgba(255,248,238,.06)}
+.intro:not(.play) .garden{opacity:0}
+.intro.play .garden{animation:dawn 1.9s cubic-bezier(.25,.6,.2,1) both}
+@keyframes dawn{from{opacity:0;filter:brightness(.25) saturate(.6);transform:scale(1.05)}40%{opacity:1}}
 .num{font-variant-numeric:tabular-nums}
 .mono{font-family:var(--mono)}
 .sp{flex:1}
@@ -134,25 +178,25 @@ svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .tm .tm-cut{transform:translate(7.5px,-7.5px)}
 .tm-rays{transform-box:view-box;transform-origin:12px 12px}
 .tm-rays path{transform-box:view-box;transform-origin:12px 12px}
-[data-theme="dark"] .tm .tm-core{r:8.3px}
-[data-theme="dark"] .tm .tm-cut{transform:none}
-[data-theme="dark"] .tm-rays{transform:rotate(-70deg)}
-[data-theme="dark"] .tm-rays path{transform:scale(.45);opacity:0}
+[data-sky="night"] .tm .tm-core{r:8.3px}
+[data-sky="night"] .tm .tm-cut{transform:none}
+[data-sky="night"] .tm-rays{transform:rotate(-70deg)}
+[data-sky="night"] .tm-rays path{transform:scale(.45);opacity:0}
 .tm-on .tm .tm-core{transition:r .55s var(--spring) .05s}
 .tm-on .tm .tm-cut{transition:transform .5s var(--ease-io)}
 .tm-on .tm-rays{transition:transform .8s var(--spring)}
 .tm-on .tm-rays path{transition:transform .6s var(--spring) calc(.16s + var(--k) * .035s),opacity .2s linear calc(.16s + var(--k) * .035s)}
-.tm-on[data-theme="dark"] .tm .tm-core{transition:r .7s var(--spring) .2s}
-.tm-on[data-theme="dark"] .tm .tm-cut{transition:transform .6s var(--ease-io) .2s}
-.tm-on[data-theme="dark"] .tm-rays{transition:transform .45s cubic-bezier(.5,0,.75,0)}
-.tm-on[data-theme="dark"] .tm-rays path{transition:transform .3s cubic-bezier(.5,0,.75,0) calc(var(--k) * .015s),opacity .14s linear calc(.06s + var(--k) * .015s)}
+.tm-on[data-sky="night"] .tm .tm-core{transition:r .7s var(--spring) .2s}
+.tm-on[data-sky="night"] .tm .tm-cut{transition:transform .6s var(--ease-io) .2s}
+.tm-on[data-sky="night"] .tm-rays{transition:transform .45s cubic-bezier(.5,0,.75,0)}
+.tm-on[data-sky="night"] .tm-rays path{transition:transform .3s cubic-bezier(.5,0,.75,0) calc(var(--k) * .015s),opacity .14s linear calc(.06s + var(--k) * .015s)}
 .tm.pop{animation:tmPop .8s var(--spring)}
-[data-theme="dark"] .tm.pop{animation:tmPop .8s var(--spring),tmGlow 1.6s ease-out}
+[data-sky="night"] .tm.pop{animation:tmPop .8s var(--spring),tmGlow 1.6s ease-out}
 @keyframes tmPop{from{transform:scale(.72)}}
 @keyframes tmGlow{from{filter:drop-shadow(0 0 7px rgba(255,236,190,.95))}}
 .is-3d .btn,.is-3d .seg{-webkit-backdrop-filter:none;backdrop-filter:none}
 /* a toggled glass button turns to tinted glass in the action colour (GlassButton material="tinted") */
-.btn[aria-pressed="true"]{background:var(--action-fill);border-color:transparent;color:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
+.btn[aria-pressed="true"]{background:var(--action-fill);border-color:transparent;color:var(--action-ink);-webkit-backdrop-filter:none;backdrop-filter:none}
 .ib{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:999px;color:var(--mute);transition:background-color var(--m-out) var(--ease),color var(--m-out) var(--ease),transform var(--m-out) var(--ease)}
 .ib:active{transform:scale(.94);transition-duration:var(--m-press)}
 @media (hover:hover) and (pointer:fine){.ib:hover{background:var(--sunk);color:var(--ink);transition-duration:var(--m-in)}}
@@ -271,8 +315,9 @@ select.field{padding-right:28px}
 .face::before{content:"";position:absolute;inset:0;z-index:-2;border-radius:inherit;box-shadow:var(--shadow);pointer-events:none}
 .face[hidden]{display:flex;visibility:hidden}
 /* the water: over the pane's glass canvas (sent one layer down for it) and under everything the pane holds */
-.face>canvas:not(.water){z-index:-2!important}
+.face>canvas:not(.water):not(.water-lit){z-index:-2!important}
 .water{position:absolute;inset:0;width:100%;height:100%;z-index:-1;border-radius:inherit;pointer-events:none;visibility:hidden}
+.water-lit{position:absolute;inset:0;width:100%;height:100%;z-index:8;border-radius:inherit;pointer-events:none;visibility:hidden}
 /* while the sheets travel they are plain frosted panes with a shadow: the glass draws again when they rest */
 .is-3d .face{-webkit-backdrop-filter:none;backdrop-filter:none;background:#fdfdfe;border-color:#fff;will-change:transform,opacity;
   box-shadow:0 0 0 1px rgba(0,0,0,.05),0 40px 80px -36px rgba(0,0,0,.38)}
@@ -346,7 +391,7 @@ select.field{padding-right:28px}
 .ck{width:19px;height:19px;border-radius:50%;border:1.5px solid var(--line-2);flex:none;display:grid;place-items:center;color:transparent;transition:background-color .16s var(--ease),border-color .16s var(--ease),transform .16s var(--ease)}
 .ck:hover{border-color:var(--action)}
 .ck svg.i{width:12px;height:12px;stroke-width:2.8;transform:scale(.7);transition:transform .16s var(--ease)}
-.td.done .ck{background:var(--action-fill);border-color:var(--action-fill);color:#fff}
+.td.done .ck{background:var(--action-fill);border-color:var(--action-fill);color:var(--action-ink)}
 .td.done .ck svg.i{transform:scale(1)}
 .td-t{flex:1;min-width:0;overflow-wrap:anywhere;cursor:text;outline:none;border-radius:5px;font-size:14px}
 .td-t[contenteditable="true"]{background:var(--surface);box-shadow:0 0 0 1.5px var(--action);padding:0 5px}
@@ -635,7 +680,7 @@ dialog[open] .m{animation:paneIn .2s ease-out both,paneScale .6s linear(0,0.094,
 /* the pane's own capsules (GlassDialog's ACTION and LOOK) */
 .m-f .btn{height:46px;padding:0 22px;font-size:15px;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,currentColor 10%,transparent)}
 .m-f .btn:hover{background:color-mix(in srgb,currentColor 15%,transparent)}
-.m-f .btn.primary{background:var(--action-fill);color:#fff}
+.m-f .btn.primary{background:var(--action-fill);color:var(--action-ink)}
 .m-f .btn.primary:hover{background:color-mix(in srgb,var(--action-fill) 90%,#000)}
 .m-f .btn.danger{color:var(--danger);background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .f{display:grid;gap:5px;min-width:0}
@@ -684,7 +729,7 @@ dialog[open] .m{animation:paneIn .2s ease-out both,paneScale .6s linear(0,0.094,
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast:not(.act){padding-right:20px}
 .toast:not(.act) button{display:none}
-.toast button{height:36px;color:#fff;background:var(--action-fill);font-weight:600;padding:0 16px;border-radius:999px}
+.toast button{height:36px;color:var(--action-ink);background:var(--action-fill);font-weight:600;padding:0 16px;border-radius:999px}
 .toast button:hover{background:color-mix(in srgb,var(--action-fill) 88%,#000)}
 
 
@@ -713,7 +758,7 @@ dialog[open] .m{animation:paneIn .2s ease-out both,paneScale .6s linear(0,0.094,
 @keyframes fadeIn{from{opacity:0}}
 
 /* ============================================================ finishing a task */
-.td.completing .ck{background:var(--action-fill);border-color:var(--action-fill);color:#fff;animation:ckPop .5s cubic-bezier(.2,.9,.25,1.4) both}
+.td.completing .ck{background:var(--action-fill);border-color:var(--action-fill);color:var(--action-ink);animation:ckPop .5s cubic-bezier(.2,.9,.25,1.4) both}
 .td.completing .ck svg.i{transform:none;stroke-dasharray:23;stroke-dashoffset:23;animation:draw .32s .08s cubic-bezier(.65,0,.35,1) forwards}
 .td.completing .td-t{position:relative;color:var(--faint);transition:color .3s .15s var(--ease)}
 .td.completing .td-t::after{content:"";position:absolute;left:0;right:0;top:55%;height:1.5px;border-radius:2px;background:var(--mute);transform-origin:left;animation:strike .38s .14s cubic-bezier(.65,0,.35,1) both}
@@ -1752,7 +1797,7 @@ function defaults(){
   return {v:1,
     cats:['よく使う','仕事','開発・ツール','学習・資料'].map((n,i)=>({id:uid(),name:n,color:CAT_COLORS[i],links:[]})),
     todos:[],cards:[],colors:[],
-    settings:{theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light',fmt:'hex',todoFilter:'all',tab:0,cardSort:'kana',wall:'default'}};
+    settings:{theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light',fmt:'hex',todoFilter:'all',tab:0,cardSort:'kana',wall:'garden'}};
 }
 function sanitize(d){
   const base=defaults();
@@ -1766,8 +1811,10 @@ function sanitize(d){
     cards:arr(d.cards).map(c=>{const o={id:str(c.id)||uid(),created:+c.created||Date.now()};CARD_FIELDS.forEach(([k])=>o[k]=str(c[k]));
       const okId=v=>typeof v==='string'&&imgIdRe.test(v);o.front=okId(c.front)?c.front:'';o.back=okId(c.back)?c.back:'';o.pt=!!(o.front&&c.pt);return o}),
     colors:arr(d.colors).filter(c=>/^#[0-9a-f]{6}$/i.test(c.hex)).map(c=>({id:str(c.id)||uid(),hex:c.hex.toUpperCase(),name:str(c.name)})),
-    settings:Object.assign(base.settings,d.settings&&typeof d.settings==='object'?d.settings:{})};
+    settings:gardenOnce(Object.assign(base.settings,d.settings&&typeof d.settings==='object'?d.settings:{}))};
 }
+/* the garden came later than the coloured wallpaper: a desk that had the coloured one moves to the garden once */
+function gardenOnce(st){if(!st.wallV2){if(st.wall!=='palette')st.wall='garden';st.wallV2=1}return st}
 const CARD_FIELDS=[
   ['name','氏名',1,'text','山田 太郎'],['kana','ふりがな',0,'text','やまだ たろう'],
   ['company','会社名',0,'text',''],['dept','部署',0,'text',''],
@@ -1791,7 +1838,7 @@ let tT,tOff;
 const toastEl=$('#toast');
 function toast(msg,withUndo=false){
   $('#toastMsg').textContent=msg;toastEl.classList.toggle('act',withUndo);toastEl.classList.add('show');
-  clearTimeout(tOff);if(GL)GL.glass(toastEl,'toast');
+  clearTimeout(tOff);if(GL)GL.glass(toastEl,gp('toast'));
   clearTimeout(tT);tT=setTimeout(hideToast,withUndo?6000:2200);
 }
 function hideToast(){toastEl.classList.remove('show');clearTimeout(tOff);tOff=setTimeout(()=>GL&&GL.off(toastEl),300)}
@@ -1890,12 +1937,24 @@ $$('.seg').forEach(sg=>sg.addEventListener('keydown',e=>{
   let n=null;if(e.key==='ArrowRight'||e.key==='ArrowDown')n=i+1;if(e.key==='ArrowLeft'||e.key==='ArrowUp')n=i-1;if(n==null)return;
   e.preventDefault();n=mod(n,bs.length);bs[n].focus();bs[n].click();
 }));
+/* under the garden the glass is a window onto it: smoked, clearer and barely blurred. Elsewhere the kit's presets. */
+function gp(name){
+  if(!GL||document.documentElement.dataset.wall!=='garden')return name;
+  const P=GL.presets,o=P[name].optics||{},smoke='#0e0c0a';
+  if(name==='card')return {...P.card,blur:.9,optics:{...o,saturation:1.1,refraction:.6,dark:{...o.dark,tintColor:smoke,tint:.3,borderAlpha:.34}}};
+  if(name==='field')return {...P.field,tint:.5,optics:{...o,tintColor:smoke}};
+  if(name==='pane')return {...P.pane,tint:.72,blur:7,optics:{...o,dark:{...o.dark,tintColor:smoke,borderAlpha:.42}}};
+  if(name==='toast')return {...P.toast,optics:{...o,dark:{...o.dark,tintColor:smoke,borderAlpha:.42}}};
+  return name;
+}
+let glassAt=-1;
 /* a face is glass while it rests flat: the card, its buttons and its segment lenses */
 function faceGlass(on){
+  glassAt=on;
   if(!GL)return;
   faces.forEach((f,j)=>{
     const live=j===on;
-    live?GL.glass(f,'card'):GL.off(f);
+    live?GL.glass(f,gp('card')):GL.off(f);
     $$('.btn.g',f).forEach(b=>live?GL.glass(b,b.classList.contains('primary')||b.getAttribute('aria-pressed')==='true'?'tinted':'button'):GL.off(b));
     $$('.seg',f).forEach(sg=>live?GL.lens(sg,segIndex(sg)):GL.off(sg));
   });
@@ -2168,7 +2227,7 @@ addEventListener('resize',()=>{measure();if(is3d)render3d();paintChrome()});
 const qIn=$('#q'),sr=$('#sr'),srBox=$('#srBox');
 function showSR(on){
   srBox.hidden=!on;qIn.setAttribute('aria-expanded',on?'true':'false');
-  if(GL)on?GL.glass(srBox,'pane'):GL.off(srBox);
+  if(GL)on?GL.glass(srBox,gp('pane')):GL.off(srBox);
 }
 let srItems=[],srSel=0;
 qIn.addEventListener('input',()=>{q=norm(qIn.value.trim());$('#searchBox').classList.toggle('has',!!qIn.value);srSel=0;renderAll();renderSR()});
@@ -3074,7 +3133,7 @@ function openModal({title,body,submit='保存',danger,onSubmit,onDanger,extra=''
   $$('[data-close]',dlg).forEach(b=>b.onclick=()=>dlg.close());
   if(danger)$('[data-danger]',dlg).onclick=()=>{onDanger();dlg.close()};
   init&&init(f);dlg.showModal();
-  if(GL)GL.glass(f,'pane');
+  if(GL)GL.glass(f,gp('pane'));
   const first=f.querySelector('.m-b input:not([type=radio]),.m-b textarea,.m-b select');first&&first.focus();
 }
 dlg.addEventListener('mousedown',e=>{if(e.target===dlg)dlg.close()});
@@ -3122,21 +3181,70 @@ function importBookmarks(html){
 }
 
 /* ================================================================ theme, clock, help, keys */
+/* which wallpaper shows: the garden, the kit's colours, or your saved colours (until you save one, the one before) */
+function wallNow(){
+  const w=S.settings.wall;
+  if(w==='palette')return S.colors.length?'palette':(S.settings.wallBack==='default'?'default':'garden');
+  return w==='default'?'default':'garden';
+}
 function applyTheme(){
-  document.documentElement.dataset.theme=S.settings.theme;const b=$('#btnTheme');b.title=S.settings.theme==='dark'?'ライトにする':'ダークにする';
+  const de=document.documentElement,night=S.settings.theme==='dark',kind=wallNow(),was=de.dataset.wall;
+  de.dataset.wall=kind;de.dataset.sky=night?'night':'day';
+  // under the garden the glass is always smoked and the type white: the theme turns the garden's day to night
+  de.dataset.theme=kind==='garden'?'dark':S.settings.theme;
+  const b=$('#btnTheme');b.title=kind==='garden'?(night?'昼の庭にする ( T )':'夜の庭にする ( T )'):(night?'ライトにする ( T )':'ダークにする ( T )');
+  if(kind==='garden')gardenShow();
   paintWall();water.reset();
+  if(was&&was!==kind)reglass();
   // every glass reads its colours again and pictures the page in its new colours
   if(GL)requestAnimationFrame(()=>GL.remeasure());
 }
-/* the wallpaper the glass bends: five flat shapes, in the kit's colours or in your saved colours */
+/* the glass that is up takes the props for the new wallpaper */
+function reglass(){
+  if(!GL)return;
+  if(glassAt>=0)faceGlass(glassAt);
+  if(GL.has($('.brand')))headerGlass();
+  const sp=document.getElementById('setPanel');if(!sp.hidden)GL.glass(sp,gp('pane'));
+  if(!srBox.hidden)GL.glass(srBox,gp('pane'));
+}
+/* the garden's pictures: the sky you are in is drawn now, the other one when the page is idle */
+const gardenEls={};
+const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:3000}):setTimeout(f,800);
+function gardenDraw(sky){
+  const w=innerWidth,h=innerHeight;
+  let sc=Math.min(window.devicePixelRatio||1,2);const px=w*h*sc*sc;if(px>5.2e6)sc*=Math.sqrt(5.2e6/px);
+  const c=garden.draw(sky,w,h,sc);if(!c)return;
+  c.className='garden '+sky;c.setAttribute('aria-hidden','true');
+  const old=gardenEls[sky];old?old.el.replaceWith(c):$('.wall').prepend(c);
+  gardenEls[sky]={el:c,key:w+'x'+h};
+}
+function gardenShow(){
+  if(!garden.ok)return;
+  const k=innerWidth+'x'+innerHeight,sky=document.documentElement.dataset.sky,other=sky==='day'?'night':'day';
+  if(!gardenEls[sky]||gardenEls[sky].key!==k)gardenDraw(sky);
+  if(!gardenEls[other]||gardenEls[other].key!==k)idle(()=>{
+    if(document.documentElement.dataset.wall==='garden'&&innerWidth+'x'+innerHeight===k&&(!gardenEls[other]||gardenEls[other].key!==k))gardenDraw(other)});
+}
+/* a new window size draws the garden again, once the size has settled; a small change (a phone's bar) only stretches it */
+let gardenT=0;
+addEventListener('resize',()=>{
+  clearTimeout(gardenT);
+  gardenT=setTimeout(()=>{
+    if(document.documentElement.dataset.wall!=='garden')return;
+    const g=gardenEls[document.documentElement.dataset.sky];
+    if(g){const [w,h]=g.key.split('x').map(Number);if(Math.abs(w-innerWidth)<w*.04&&Math.abs(h-innerHeight)<h*.12&&(w>=h)===(innerWidth>=innerHeight))return}
+    gardenShow();if(GL)requestAnimationFrame(()=>GL.remeasure());
+  },320);
+});
+/* the coloured wallpaper the glass bends: five flat shapes, in the kit's colours or in your saved colours */
 let wallKey='';
 function paintWall(){
-  const mine=S.settings.wall==='palette'&&S.colors.length>0;
+  const kind=wallNow(),mine=kind==='palette';
   // in the dark theme your colours sit a step deeper, so a pale one does not glare through the dark glass
   const dark=S.settings.theme==='dark';
   const deep=h=>{const n=parseInt(h.slice(1),16);return '#'+[16,8,0].map(s=>Math.round((n>>s&255)*.62).toString(16).padStart(2,'0')).join('')};
   const pal=mine?S.colors.slice(0,5).map(c=>dark?deep(c.hex):c.hex):null;
-  const key=pal?pal.join():'';
+  const key=kind+(pal?pal.join():'')+document.documentElement.dataset.sky;
   const b=$('#wallBtn');b.setAttribute('aria-pressed',mine?'true':'false');b.disabled=!S.colors.length;
   if(GL&&GL.has(b))GL.glass(b,mine?'tinted':'button');
   if(!document.getElementById('setPanel').hidden)paintSettings();
@@ -3144,7 +3252,17 @@ function paintWall(){
   $$('.wall i').forEach((el,i)=>{el.style.background=pal?pal[i%pal.length]:''});
   if(GL)requestAnimationFrame(()=>GL.remeasure());
 }
-$('#wallBtn').onclick=()=>{S.settings.wall=S.settings.wall==='palette'?'default':'palette';save();paintWall();toast(S.settings.wall==='palette'?'保存した色を壁紙にしました':'壁紙を元の色に戻しました')};
+/* a new wallpaper (and with it, maybe, a new theme) crossfades in */
+function wallSwap(){
+  if(!document.startViewTransition||RM.matches){applyTheme();return}
+  document.startViewTransition(applyTheme).finished.catch(()=>{});
+}
+$('#wallBtn').onclick=()=>{
+  const mine=wallNow()==='palette';
+  if(mine)S.settings.wall=S.settings.wallBack==='default'?'default':'garden';else{S.settings.wallBack=wallNow();S.settings.wall='palette'}
+  save();wallSwap();
+  toast(mine?(S.settings.wall==='garden'?'壁紙を庭に戻しました':'壁紙を元の色に戻しました'):'保存した色を壁紙にしました');
+};
 /* the theme. Night: the day draws back into the switch, faster as it goes, the sun sets into a moon that glows
    for a moment, and the dark under it brightens as the eye adjusts. Day: the moon opens into a sun, and the light
    spreads out from the switch with a soft edge, warm at first and settling to white. */
@@ -3195,6 +3313,7 @@ function showHelp(){
       <kbd>?</kbd><span>このヘルプ</span>
       <kbd>⌘/Ctrl + Enter</kbd><span>ダイアログで保存</span></div>
     <p class="hint">・見出しを左右にドラッグするか、トラックパッドで横にスワイプすると次の画面へ移ります。左上の重なったアイコンを押しても次へ進みます。移り方は右上の設定ボタン（つまみの形のアイコン）か M キーで選べます。<br>
+    ・背景は枯山水の庭です。T キー（または月のボタン）で昼と夜が入れ替わり、設定の「壁紙」でいつもの色や保存した色にも変えられます。<br>
     ・ガラスは水面です。ポインターを動かすと波が立ち、触れると雫が落ち、Todo を終えると雨が降ります。止めたいときは設定の「ガラスの水面」で「静か」に。<br>
     ・リンクはカテゴリーの欄に URL を貼って Enter。「タイトル URL」の形でも書けます。ブラウザのアドレスバーやリンクをカテゴリーへドラッグしても追加できます。<br>
     ・リンク、カテゴリー、Todo、色はドラッグで並べ替え。リンクは別のカテゴリーへも移せます。<br>
@@ -3224,13 +3343,243 @@ document.addEventListener('paste',e=>{
 });
 addEventListener('storage',e=>{if(e.key===KEY){const t=S.settings.tab;S=load();S.settings.tab=t;renderAll()}});
 
+/* ================================================================ the garden: raked sand and stones, drawn once */
+/* A dry garden seen from a little above: the sand raked in long lines, rings raked round three dark stones, and
+   the low sun from the far left throwing their shadows across the grooves. One ray per pixel, cast once for each
+   size of the window and kept as a picture, so it costs nothing while you work; the glass bends the picture.
+   Day is an autumn afternoon; night is the same garden under the moon. */
+const garden=(()=>{
+  const FS=`#version 300 es
+precision highp float;
+uniform vec2 R;uniform float M,F,PER,YAW,PITCH,EXPO;uniform int N;
+uniform vec4 SA[3],SB[3];
+uniform vec3 L,SUN,AMB,SAND,ROCK,HAZE;uniform float NIGHT;
+out vec4 o;
+uint hu(uvec3 v){v=v*1664525u+1013904223u;v.x+=v.y*v.z;v.y+=v.z*v.x;v.z+=v.x*v.y;v^=v>>16u;v.x+=v.y*v.z;v.y+=v.z*v.x;v.z+=v.x*v.y;return v.x^v.y^v.z;}
+float h2(vec2 p){return float(hu(uvec3(ivec3(floor(p),7))))*(1./4294967296.);}
+float h3(vec3 p){return float(hu(uvec3(ivec3(floor(p)))))*(1./4294967296.);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+float vn3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
+             mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p+7.3;a*=.5;}return s;}
+float fbm3(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn3(p);p=p*2.03+5.1;a*=.5;}return s;}
+mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
+/* the plan of stone i, in periods: signed distance to the ellipse where it meets the sand */
+float sdE(vec2 p,vec2 ab){vec2 q=abs(p);float k0=length(q/ab),k1=length(q/(ab*ab));return k0*(k0-1.)/max(k1,1e-5);}
+float baseD(vec2 X,int i){vec2 p=rot(SB[i].x)*(X-SA[i].xy);return sdE(p,SA[i].zw*PER*.954);}
+/* the height of the sand, in units of a groove's depth; w: how much of it is a stone's rings */
+float sand(vec2 X,float fade,out float near){
+  vec2 P=X/PER;
+  float warp=1.7*(fbm(P*.03+3.1)-.5)+.3*(vn(P*.09+11.)-.5);
+  float ph=P.y+warp;
+  float best=1e9,zone=0.;near=1e9;
+  for(int i=0;i<3;i++){if(i>=N)break;
+    float d=baseD(X,i)/PER;near=min(near,d*PER);
+    float z=SB[i].w-d;
+    if(z>zone){zone=z;best=d;}
+  }
+  float lines=cos(6.2832*ph)+.22*cos(12.566*ph+.6);
+  float rp=best-.42+.06*(vn(P*.3)-.5);
+  float rings=cos(6.2832*rp)+.22*cos(12.566*rp+.6);
+  float w=smoothstep(-.16,.16,zone-.5+.25*(vn(P*.19+4.)-.5));
+  float h=mix(lines,rings,w);
+  // a little mound where the rake turned against the stone
+  h=mix(.85,h,smoothstep(.05,.55,best*w+(1.-w)));
+  h*=fade;
+  // grains, and the sand never quite flat
+  h+=.16*(vn(P*9.)-.5)*fade+.25*(fbm(P*.6)-.5);
+  return h;
+}
+vec3 camRay(vec2 px){
+  float x=(2.*px.x-R.x)/M,y=(R.y-2.*px.y)/M;
+  vec3 f=vec3(0,-sin(PITCH),cos(PITCH)),u=vec3(0,cos(PITCH),sin(PITCH)),r=vec3(1,0,0);
+  vec3 d=normalize(f*F+r*x+u*y);
+  d.xz=rot(YAW)*d.xz;return d;
+}
+/* ray against stone i (an ellipsoid sunk a little into the sand); returns t or -1, and the local point */
+float hitStone(vec3 ro,vec3 rd,int i,out vec3 lp){
+  vec3 rad=vec3(SA[i].z,SB[i].y,SA[i].w)*PER/SB[i].z*1.25;
+  vec3 c=vec3(SA[i].x,-SB[i].y*PER*.3,SA[i].y);
+  vec3 q=ro-c,v=rd;q.xz=rot(SB[i].x)*q.xz;v.xz=rot(SB[i].x)*v.xz;q/=rad;v/=rad;
+  float a=dot(v,v),b=dot(q,v),cc=dot(q,q)-1.,D=b*b-a*cc;
+  if(D<0.)return -1.;float t=(-b-sqrt(D))/a;lp=q+t*v;return t;
+}
+/* the stone as a distance: an ellipsoid, flattened on top and pushed about a little, so no two read alike */
+float sdS(vec3 p,int i){
+  vec3 rad=vec3(SA[i].z,SB[i].y,SA[i].w)*PER/SB[i].z;
+  vec3 c=vec3(SA[i].x,-SB[i].y*PER*.3,SA[i].y);
+  vec3 q=p-c;q.xz=rot(SB[i].x)*q.xz;
+  float s=float(i)*7.1;
+  vec3 u=q/rad;
+  // a broad lean and a soft dent, then the small knocks
+  float lump=.13*(vn3(u*1.3+s)-.5)+.05*(vn3(u*3.4+s+2.)-.5);
+  q.y-=rad.y*.1*u.x;
+  rad*=1.+lump;
+  rad.y*=1.-.18*smoothstep(.2,1.,u.y);
+  float k0=length(q/rad),k1=length(q/(rad*rad));
+  return k0*(k0-1.)/max(k1,1e-6);
+}
+float marchS(vec3 ro,vec3 rd,int i,float t0){
+  float sc=max(SA[i].z,SA[i].w)*PER;
+  float t=max(t0-sc*.35,0.);
+  for(int k=0;k<48;k++){float d=sdS(ro+rd*t,i);if(d<sc*.0006)return t;t+=d*.85;if(t>t0+sc*3.)break;}
+  return -1.;
+}
+vec3 stoneN(vec3 p,int i){
+  float e=max(SA[i].z,SA[i].w)*PER*.004;
+  vec2 k=vec2(1,-1);
+  return normalize(k.xyy*sdS(p+k.xyy*e,i)+k.yyx*sdS(p+k.yyx*e,i)+k.yxy*sdS(p+k.yxy*e,i)+k.xxx*sdS(p+k.xxx*e,i));
+}
+float stoneShadow(vec3 p,int i){
+  vec3 rad=vec3(SA[i].z,SB[i].y,SA[i].w)*PER/SB[i].z;
+  vec3 c=vec3(SA[i].x,-SB[i].y*PER*.3,SA[i].y);
+  vec3 q=p-c,v=L;q.xz=rot(SB[i].x)*q.xz;v.xz=rot(SB[i].x)*v.xz;q/=rad;v/=rad;
+  float tc=max(-dot(q,v)/dot(v,v),0.);float d=length(q+tc*v);
+  float pen=.05+.22*tc*length(v);
+  return smoothstep(1.-pen*.5,1.+pen,d);
+}
+vec3 shade(vec2 px){
+  vec3 ro=vec3(0,1,0),rd=camRay(px);
+  // the nearest stone the ray meets
+  float tS=1e9;int si=-1;
+  for(int i=0;i<3;i++){if(i>=N)break;vec3 lp;float t=hitStone(ro,rd,i,lp);
+    if(t>0.){t=marchS(ro,rd,i,t);if(t>0.&&t<tS){tS=t;si=i;}}}
+  float tG=1./max(-rd.y,1e-4);
+  vec3 col;float t;
+  if(si>=0&&tS<tG){
+    t=tS;vec3 p=ro+rd*t;vec3 n=stoneN(p,si);
+    // the rock: pitted, a little warmer in places, worn smooth on top
+    vec3 q=p/PER;
+    float m=fbm3(q*.55+float(si)*13.),pit=vn3(q*16.),grit=h3(q*40.);
+    vec3 b=vec3(vn3(q*5.+1.),vn3(q*5.+9.),vn3(q*5.+17.))-.5;
+    n=normalize(n+b*.16+(vec3(vn3(q*16.+3.),0,vn3(q*16.+8.))-.5)*.22);
+    float up=clamp(p.y/(SB[si].y*PER*.7),0.,1.);
+    vec3 alb=ROCK*(.55+.9*m)*(.8+.35*pit)*(.85+.3*grit);
+    float nl=max(dot(n,L),0.);
+    vec3 H=normalize(L-rd);float nh=max(dot(n,H),0.);
+    float gloss=(.45+.9*smoothstep(.3,.7,m))*(.6+.6*pit);
+    float sp=(pow(nh,12.)*.5+pow(nh,60.)*1.5)*gloss;
+    float fr=pow(1.-max(dot(n,-rd),0.),5.);
+    float ao=mix(.35,1.,smoothstep(0.,.5,up));
+    float sh=1.;for(int j=0;j<3;j++){if(j>=N||j==si)continue;sh*=stoneShadow(p,j);}
+    col=alb*(SUN*nl*sh+AMB*(.55+.45*n.y)*ao)+SUN*sp*sh*mix(1.,.35,1.-up)+AMB*fr*.5*ao+HAZE*fr*.06;
+  }else{
+    t=tG;vec3 p=ro+rd*t;vec2 X=p.xz;
+    // the grooves blur away into the distance instead of shimmering
+    vec2 dx=dFdx(X),dy=dFdy(X);float fw=max(length(dx),length(dy))/PER;
+    float fade=(1.-smoothstep(.13,.36,fw))*(1.-.55*smoothstep(2.,4.2,t));
+    float e=PER*.045,near;
+    float h0=sand(X,fade,near),near2;
+    float hx=sand(X+vec2(e,0),fade,near2),hz=sand(X+vec2(0,e),fade,near2);
+    float depth=PER*.17;
+    vec3 n=normalize(vec3(-(hx-h0)/e*depth,1.,-(hz-h0)/e*depth));
+    float nl=dot(n,L);
+    // low sun: the far side of each ridge catches it, the near side falls into shade
+    float lit=smoothstep(-.25,.5,nl)*.58+max(nl,0.)*.62+.22*pow(max(dot(reflect(rd,n),L),0.),5.);
+    float sh=1.;for(int j=0;j<3;j++){if(j>=N)break;sh*=stoneShadow(vec3(X.x,0.,X.y),j);}
+    float g=h2(floor(X/PER*14.)),g2=vn(X/PER*3.);
+    vec3 alb=SAND*(.9+.13*g+.12*(g2-.5))*(1.+.07*(fbm(X/PER*.05)-.5));
+    float ao=1.-.62*exp(-max(near,0.)/(PER*.9))-.18*exp(-max(near,0.)/(PER*3.));
+    ao*=.86+.14*smoothstep(-1.,1.,h0);
+    col=alb*(SUN*lit*sh*mix(.75,1.,ao)+AMB*(.5+.5*n.y)*ao);
+    // a grain here and there catches the light
+    float spk=step(.9965,h2(floor(X/PER*20.)+3.))*pow(max(dot(reflect(rd,n),L),0.),6.)*sh*fade;
+    col+=SUN*spk*1.6;
+  }
+  // the far garden softens into the air
+  float far=smoothstep(1.6,6.5,t);
+  col=mix(col,HAZE,far*.42);
+  return col;
+}
+void main(){
+  vec2 px=gl_FragCoord.xy;px.y=R.y-px.y;
+  vec3 c=shade(px);
+  // light falls off toward the corners
+  vec2 uv=px/R;float v=length((uv-vec2(.42,.36))*vec2(1.,.9));
+  c*=1.-.72*smoothstep(.15,1.,v);
+  c=1.-exp(-c*EXPO);
+  c=pow(c,vec3(1./2.2));
+  // dither so the gradients do not band
+  c+=(h2(px*1.7+.5)-.5)/255.;
+  o=vec4(c,1);
+}`;
+  const VS=`#version 300 es
+in vec2 p;void main(){gl_Position=vec4(p,0,1);}`;
+  const SKY={
+    day:{L:[-.78,.36,.52],SUN:[1.45,1.12,.78],AMB:[.23,.22,.235],SAND:[.32,.285,.245],ROCK:[.03,.025,.021],HAZE:[.25,.225,.2],EXPO:1.45,NIGHT:0},
+    night:{L:[-.6,.42,.66],SUN:[.14,.175,.27],AMB:[.024,.03,.052],SAND:[.4,.39,.38],ROCK:[.034,.034,.038],HAZE:[.03,.036,.055],EXPO:1.6,NIGHT:1}
+  };
+  let cv=null,gl=null,prog=null,U={},ok=null;
+  function init(){
+    if(ok!==null)return ok;
+    try{
+      cv=document.createElement('canvas');
+      gl=cv.getContext('webgl2',{preserveDrawingBuffer:true,antialias:false,alpha:false,depth:false,stencil:false,premultipliedAlpha:false});
+      if(!gl)return ok=false;
+      const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
+      prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);
+      if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));
+      gl.useProgram(prog);
+      const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+      const a=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+      'R M F PER YAW PITCH EXPO N SA SB L SUN AMB SAND ROCK HAZE NIGHT'.split(' ').forEach(k=>U[k]=gl.getUniformLocation(prog,k));
+      cv.addEventListener('webglcontextlost',e=>{e.preventDefault();ok=false});
+      return ok=true;
+    }catch(e){console.warn('garden',e);return ok=false}
+  }
+  /* where the stones lie, as parts of the window: x, y, half-width, depth/width, turn, rings */
+  function layout(w,h){
+    return w/h>=1.05
+      ?[[.735,.66,.165,.72,.18,6.5],[.13,.33,.08,.78,-.5,5],[.925,.19,.04,.85,.3,3.5]]
+      :[[.72,.7,.33,.74,.2,5.5],[.16,.37,.15,.8,-.5,4.5],[.88,.2,.08,.85,.3,3.5]];
+  }
+  function draw(sky,w,h,scale){
+    if(!init())return null;
+    const W=Math.max(1,Math.round(w*scale)),H=Math.max(1,Math.round(h*scale));
+    cv.width=W;cv.height=H;gl.viewport(0,0,W,H);gl.useProgram(prog);
+    const M=Math.min(W,H),PITCH=w/h>=1.05?.6:.8,YAW=-.1;
+    // a tall window looks through a longer lens, so the top of it still meets the sand
+    const F=Math.max(2.1,(H/M)/Math.tan(PITCH-(w/h>=1.05?.17:.3)));
+    // the rake's spacing at the middle of the window, in pixels
+    const perPx=Math.max(15,Math.min(32,Math.min(w,h)*.034))*scale;
+    const t0=1/Math.sin(PITCH),PER=perPx*t0*2/(M*F);
+    const ray=(px,py)=>{let x=(2*px-W)/M,y=(H-2*py)/M;const s=Math.sin(PITCH),c=Math.cos(PITCH);
+      let d=[x,-s*F+c*y,c*F+s*y];const n=Math.hypot(...d);d=d.map(v=>v/n);
+      const cy=Math.cos(YAW),sy=Math.sin(YAW);const dx=cy*d[0]-sy*d[2],dz=sy*d[0]+cy*d[2];return [dx,d[1],dz]};
+    const st=layout(w,h),SA=[],SB=[];
+    st.forEach(([fx,fy,rw,asp,turn,rings])=>{
+      const d=ray(fx*W,fy*H),t=1/-d[1],X=t*d[0],Z=t*d[2];
+      const a=rw*W*t*2/(M*F)/PER,b=a*asp;
+      // stone height (in periods) and how much of it is out of the sand
+      const k=Math.sqrt(1-.3*.3);
+      SA.push(X,Z,a/k,b/k);SB.push(turn,Math.min(a,b)*.62,1,rings);
+    });
+    gl.uniform2f(U.R,W,H);gl.uniform1f(U.M,M);gl.uniform1f(U.F,F);gl.uniform1f(U.PER,PER);gl.uniform1f(U.YAW,YAW);gl.uniform1f(U.PITCH,PITCH);
+    gl.uniform1i(U.N,st.length);gl.uniform4fv(U.SA,SA);gl.uniform4fv(U.SB,SB);
+    const s=SKY[sky]||SKY.day,l=s.L,ln=Math.hypot(...l);
+    gl.uniform3f(U.L,l[0]/ln,l[1]/ln,l[2]/ln);
+    ['SUN','AMB','SAND','ROCK','HAZE'].forEach(k=>gl.uniform3fv(U[k],s[k]));
+    gl.uniform1f(U.EXPO,s.EXPO);gl.uniform1f(U.NIGHT,s.NIGHT);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+    const out=document.createElement('canvas');out.width=W;out.height=H;
+    out.getContext('2d').drawImage(cv,0,0);
+    return out;
+  }
+  return {draw,get ok(){return init()}};
+})();
+
 /* ================================================================ the glass is water
    The pane you work on is a water surface. Move the pointer over it and it leaves a wake; tap it and a drop
    falls; what you get done lands on it as rain. The surface is a height field: the 2D wave equation on a grid
    of 5px cells, stepped on the CPU at 60 Hz. WebGL draws it between the pane's glass and what the pane holds:
    the waves bend the glass's own picture of the wallpaper and catch the light, while the words and buttons
    on top stay sharp and still. It runs only on a pane at rest, and only while the water moves: once it is
-   calm the canvas goes away and nothing runs. */
+   calm the canvas goes away and nothing runs.
+   Over the garden the pane holds dark panels, which would hide the waves beneath them; there the light of the
+   waves (their glints and shading) is drawn by a second, clear canvas laid over everything the pane holds, and
+   the one beneath only bends the picture. */
 const water=(()=>{
   const none={attach(){},detach(){},drop(){},rain(){},rainOn(){},reset(){},get on(){return false}};
   if(!GL)return none;
@@ -3251,7 +3600,7 @@ void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}`));
   gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,`#version 300 es
 precision highp float;
 in vec2 uv;out vec4 o;
-uniform sampler2D H,G;uniform vec2 e,bend;uniform vec4 gm,hm;uniform float dark,steep;
+uniform sampler2D H,G;uniform vec2 e,bend;uniform vec4 gm,hm;uniform float dark,steep,lightK;
 void main(){
   vec2 h=uv*hm.xy+hm.zw;
   // slopes and curvature read a texel and a half and two texels out: the grid's own finest ripple (a
@@ -3270,8 +3619,8 @@ void main(){
   float sheen=pow(max(R.z,0.),9.)-pow(L.z,9.);
   float s=clamp(lit*mix(1.05,.7,dark)+lap*mix(1.2,.3,dark),-.42,.3);
   // on the light glass the shade of a wave is cool, as water's is: blue loses least
-  vec3 c=g.rgb*(1.+(s<0.?s*mix(vec3(1.,.88,.68),vec3(1.),dark):vec3(s)));
-  c+=g.a*(glint*mix(.9,1.,dark)+max(sheen,0.)*mix(.04,.1,dark)+max(lap,0.)*mix(.0,.35,dark));
+  vec3 c=g.rgb*(1.+lightK*(s<0.?s*mix(vec3(1.,.88,.68),vec3(1.),dark):vec3(s)));
+  c+=lightK*g.a*(glint*mix(.9,1.,dark)+max(sheen,0.)*mix(.04,.1,dark)+max(lap,0.)*mix(.0,.35,dark));
   o=vec4(min(c,vec3(g.a)),g.a);
 }`));
   gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))return none;
@@ -3279,13 +3628,63 @@ void main(){
   const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   const ap=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(ap);gl.vertexAttribPointer(ap,2,gl.FLOAT,false,0,0);
   const U=k=>gl.getUniformLocation(prog,k);
-  const uH=U('H'),uG=U('G'),uE=U('e'),uBend=U('bend'),uGm=U('gm'),uHm=U('hm'),uDark=U('dark'),uSteep=U('steep');
+  const uH=U('H'),uG=U('G'),uE=U('e'),uBend=U('bend'),uGm=U('gm'),uHm=U('hm'),uDark=U('dark'),uSteep=U('steep'),uLightK=U('lightK');
   const mkTex=(unit,filter)=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,filter);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,filter);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t};
   const texH=mkTex(0,gl.LINEAR),texG=mkTex(1,gl.LINEAR);
   gl.uniform1i(uH,0);gl.uniform1i(uG,1);
 
+  /* the light of the waves, over what the pane holds: white where they glint, a soft shade where they turn away */
+  const lit=(()=>{
+    const c=document.createElement('canvas');c.className='water-lit';c.setAttribute('aria-hidden','true');c.setAttribute('data-glass-skip','');
+    const g=c.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false});
+    if(!g)return null;
+    try{
+      const s2=(t,src)=>{const x=g.createShader(t);g.shaderSource(x,src);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(x));return x};
+      const pr=g.createProgram();
+      g.attachShader(pr,s2(g.VERTEX_SHADER,`#version 300 es
+in vec2 p;out vec2 uv;
+void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}`));
+      g.attachShader(pr,s2(g.FRAGMENT_SHADER,`#version 300 es
+precision highp float;
+in vec2 uv;out vec4 o;
+uniform sampler2D H;uniform vec2 e;uniform vec4 hm;uniform float steep;
+void main(){
+  vec2 h=uv*hm.xy+hm.zw,e1=e*1.5,e2=e*2.;
+  float l=texture(H,h-vec2(e1.x,0.)).r,r=texture(H,h+vec2(e1.x,0.)).r,t=texture(H,h-vec2(0.,e1.y)).r,b=texture(H,h+vec2(0.,e1.y)).r;
+  vec3 n=normalize(vec3((l-r)/1.5,(t-b)/1.5,steep));
+  float c0=texture(H,h).r,lap=clamp((texture(H,h-vec2(e2.x,0.)).r+texture(H,h+vec2(e2.x,0.)).r+texture(H,h-vec2(0.,e2.y)).r+texture(H,h+vec2(0.,e2.y)).r-4.*c0)*.45,-1.,1.);
+  vec3 L=normalize(vec3(-.5,-.62,.6));
+  float lt=dot(n,L)-L.z;
+  vec3 R=reflect(-L,n);
+  float glint=pow(max(R.z,0.),70.),sheen=max(pow(max(R.z,0.),9.)-pow(L.z,9.),0.);
+  float hi=clamp(glint*.5+sheen*.16+max(lap,0.)*.26+max(lt,0.)*.6,0.,.62);
+  float sh=clamp(-lt*.8-min(lap,0.)*.14,0.,.42);
+  o=vec4(vec3(hi),clamp(hi+sh,0.,.8));
+}`));
+      g.linkProgram(pr);if(!g.getProgramParameter(pr,g.LINK_STATUS))return null;
+      g.useProgram(pr);
+      const bf=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,bf);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),g.STATIC_DRAW);
+      const a=g.getAttribLocation(pr,'p');g.enableVertexAttribArray(a);g.vertexAttribPointer(a,2,g.FLOAT,false,0,0);
+      const u=k=>g.getUniformLocation(pr,k),uE2=u('e'),uHm2=u('hm'),uS2=u('steep');
+      const tx=g.createTexture();g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,tx);
+      [g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER].forEach(k=>g.texParameteri(g.TEXTURE_2D,k,g.LINEAR));
+      [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T].forEach(k=>g.texParameteri(g.TEXTURE_2D,k,g.CLAMP_TO_EDGE));
+      g.uniform1i(u('H'),0);
+      let tw=0,th=0;
+      return {c,
+        draw(a,w,h,hm){
+          if(c.width!==cv.width||c.height!==cv.height){c.width=cv.width;c.height=cv.height}
+          g.viewport(0,0,c.width,c.height);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+          if(w!==tw||h!==th){tw=w;th=h;g.texImage2D(g.TEXTURE_2D,0,g.R16F,w,h,0,g.RED,g.FLOAT,a)}else g.texSubImage2D(g.TEXTURE_2D,0,0,0,w,h,g.RED,g.FLOAT,a);
+          g.uniform2f(uE2,1/w,1/h);g.uniform4f(uHm2,...hm);g.uniform1f(uS2,.5);
+          g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.drawArrays(g.TRIANGLE_STRIP,0,4);
+        }};
+    }catch(_){return null}
+  })();
+  // the light goes on top only over the garden; elsewhere the glass beneath draws it as before
+  const over=()=>!!lit&&document.documentElement.dataset.wall==='garden';
   let odd=0,host=null,box=null,gw=0,gh=0,A=null,B=null,awake=false,raf=0,last=0,acc=0,calm=0,lastP=null,rainT=[];
   const enabled=()=>!dead&&S.settings.water!=='off'&&!RM.matches;
   cv.addEventListener('webglcontextlost',()=>{dead=true;sleep()});
@@ -3318,7 +3717,7 @@ void main(){
     return true;
   }
   function sleep(){
-    awake=false;cancelAnimationFrame(raf);raf=0;cv.style.visibility='hidden';
+    awake=false;cancelAnimationFrame(raf);raf=0;cv.style.visibility='hidden';if(lit)lit.c.style.visibility='hidden';
     if(A){A.fill(0);B.fill(0)}lastP=null;
   }
   function step(){
@@ -3335,9 +3734,12 @@ void main(){
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texH);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gw,gh,gl.RED,gl.FLOAT,A);
     gl.uniform2f(uE,1/gw,1/gh);
     // the grid runs one cell past each edge: a point x px into the pane is cell x/CELL + 1, whose centre is half a texel on
-    gl.uniform4f(uHm,box.width/CELL/gw,box.height/CELL/gh,1.5/gw,1.5/gh);
+    const hm=[box.width/CELL/gw,box.height/CELL/gh,1.5/gw,1.5/gh];
+    gl.uniform4f(uHm,...hm);
+    const top=over();gl.uniform1f(uLightK,top?0:1);
+    if(top)lit.draw(A,gw,gh,hm);
     gl.uniform2f(uBend,14/box.width,14/box.height);
-    gl.uniform1f(uDark,S.settings.theme==='dark'?1:0);gl.uniform1f(uSteep,.5);
+    gl.uniform1f(uDark,document.documentElement.dataset.theme==='dark'?1:0);gl.uniform1f(uSteep,.5);
     gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   }
@@ -3348,6 +3750,7 @@ void main(){
     let n=0;while(acc>=HZ&&n<4){step();acc-=HZ;n++}
     draw();
     if(cv.style.visibility!=='visible')cv.style.visibility='visible';
+    if(lit){const v=over()?'visible':'hidden';if(lit.c.style.visibility!==v)lit.c.style.visibility=v}
     let m=0;for(let i=0;i<A.length;i+=2){const v=A[i]<0?-A[i]:A[i];if(v>m)m=v}
     if(m<.015){if(++calm>30){sleep();return}}else calm=0;
     raf=requestAnimationFrame(frame);
@@ -3392,9 +3795,9 @@ void main(){
     get on(){return enabled()},
     attach(i){
       sleep();host=faces[i];if(!host)return;
-      host.append(cv);box=host.getBoundingClientRect();
+      host.append(cv);if(lit)host.append(lit.c);box=host.getBoundingClientRect();
     },
-    detach(){sleep();rainT.forEach(clearTimeout);rainT=[];host=null;box=null;cv.remove()},
+    detach(){sleep();rainT.forEach(clearTimeout);rainT=[];host=null;box=null;cv.remove();if(lit)lit.c.remove()},
     reset(){if(host){sleep();box=host.getBoundingClientRect()}},
     /* a drop at a page point, or at the middle of an element */
     drop(at,amp=3.4,r=2.6){
@@ -3426,16 +3829,20 @@ const setPanel=$('#setPanel'),setBtn=$('#btnSettings');
 setPanel.innerHTML=`<h2 class="setp-t">設定</h2>
   <div class="setp-s"><div class="setp-h" id="setMo">画面の切り替わり方</div><div class="seg" role="group" aria-labelledby="setMo">${motionPicks()}</div><p class="setp-d" id="moDesc"></p></div>
   <div class="setp-s"><div class="setp-h" id="setWt">ガラスの水面</div><div class="seg" role="group" aria-labelledby="setWt"><button type="button" data-water-pick="on">波立つ</button><button type="button" data-water-pick="off">静か</button></div><p class="setp-d setp-d1">ポインターの跡に波が立ち、できたことは雨になって落ちます。</p></div>
-  <div class="setp-s"><div class="setp-h" id="setTh">テーマ</div><div class="seg" role="group" aria-labelledby="setTh"><button type="button" data-theme-pick="light">ライト</button><button type="button" data-theme-pick="dark">ダーク</button></div></div>
-  <div class="setp-s"><div class="setp-h" id="setWa">壁紙</div><div class="seg" role="group" aria-labelledby="setWa"><button type="button" data-wall-pick="default">いつもの色</button><button type="button" data-wall-pick="palette">保存した色</button></div></div>
+  <div class="setp-s"><div class="setp-h" id="setTh">テーマ</div><div class="seg" role="group" aria-labelledby="setTh"><button type="button" data-theme-pick="light">ライト</button><button type="button" data-theme-pick="dark">ダーク</button></div><p class="setp-d setp-d1" id="thDesc"></p></div>
+  <div class="setp-s"><div class="setp-h" id="setWa">壁紙</div><div class="seg" role="group" aria-labelledby="setWa"><button type="button" data-wall-pick="garden">庭</button><button type="button" data-wall-pick="default">いつもの色</button><button type="button" data-wall-pick="palette">保存した色</button></div></div>
   <p class="setp-k"><span><kbd>M</kbd>動きを順に変える</span><span><kbd>T</kbd>テーマ</span></p>`;
 function paintSettings(){
   const pr=(sel,on)=>setPanel.querySelectorAll(sel).forEach(b=>b.setAttribute('aria-pressed',on(b)?'true':'false'));
   pr('[data-motion-pick]',b=>MOTIONS[b.dataset.motionPick]===ST);
   pr('[data-water-pick]',b=>(b.dataset.waterPick==='off')===(S.settings.water==='off'));
   pr('[data-theme-pick]',b=>b.dataset.themePick===(S.settings.theme==='dark'?'dark':'light'));
-  const mine=S.settings.wall==='palette'&&S.colors.length>0;
-  pr('[data-wall-pick]',b=>(b.dataset.wallPick==='palette')===mine);
+  const kind=wallNow();
+  pr('[data-wall-pick]',b=>b.dataset.wallPick===kind);
+  const gd=kind==='garden';
+  setPanel.querySelector('[data-theme-pick="light"]').textContent=gd?'昼':'ライト';
+  setPanel.querySelector('[data-theme-pick="dark"]').textContent=gd?'夜':'ダーク';
+  $('#thDesc').textContent=gd?'庭では、昼の光と夜の月が入れ替わります。':'';$('#thDesc').hidden=!gd;
   const wp=setPanel.querySelector('[data-wall-pick="palette"]');wp.disabled=!S.colors.length;wp.title=S.colors.length?'':'カラーで色を保存すると選べます';
   $('#moDesc').textContent=ST.desc||'';
 }
@@ -3448,7 +3855,7 @@ function showSettings(on){
   if(on===!setPanel.hidden)return;
   if(on){paintSettings();placeSettings()}
   setPanel.hidden=!on;setBtn.setAttribute('aria-expanded',on?'true':'false');
-  if(GL)on?GL.glass(setPanel,'pane'):GL.off(setPanel);
+  if(GL)on?GL.glass(setPanel,gp('pane')):GL.off(setPanel);
   if(on)requestAnimationFrame(()=>setPanel.querySelector('[aria-pressed="true"]').focus({preventScroll:true}));
 }
 setBtn.onclick=()=>showSettings(setPanel.hidden);
@@ -3458,7 +3865,10 @@ setPanel.addEventListener('click',e=>{
   const t=e.target.closest('[data-theme-pick]');
   if(t&&t.dataset.themePick!==(S.settings.theme==='dark'?'dark':'light'))tmBtn.click();
   const w=e.target.closest('[data-wall-pick]');
-  if(w&&!w.disabled&&(w.dataset.wallPick==='palette')!==(S.settings.wall==='palette'&&S.colors.length>0))$('#wallBtn').click();
+  if(w&&!w.disabled&&w.dataset.wallPick!==wallNow()){
+    const v=w.dataset.wallPick;if(v==='palette')S.settings.wallBack=wallNow();
+    S.settings.wall=v;save();wallSwap();paintSettings();
+  }
 });
 document.addEventListener('pointerdown',e=>{if(!setPanel.hidden&&!setPanel.contains(e.target)&&!setBtn.contains(e.target))showSettings(false)},true);
 addEventListener('resize',()=>{if(!setPanel.hidden)placeSettings()});
@@ -3473,7 +3883,7 @@ syncTabs();paintChrome();paintPeeks();
 /* the header's glass: the name, the tab track, the search field and the round buttons */
 function headerGlass(){
   if(!GL)return;
-  GL.glass($('.brand'),'field');GL.glass($('#tabsShell'),'field');GL.glass($('#searchBox'),'field');
+  GL.glass($('.brand'),gp('field'));GL.glass($('#tabsShell'),gp('field'));GL.glass($('#searchBox'),gp('field'));
   $$('.top .gb').forEach(b=>GL.glass(b,'button'));
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>GL.remeasure());
 }
