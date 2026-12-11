@@ -270,6 +270,9 @@ select.field{padding-right:28px}
 [data-theme="dark"] .face{border-color:rgba(255,255,255,.45);background:rgba(40,40,40,.62)}
 .face::before{content:"";position:absolute;inset:0;z-index:-2;border-radius:inherit;box-shadow:var(--shadow);pointer-events:none}
 .face[hidden]{display:flex;visibility:hidden}
+/* the water: over the pane's glass canvas (sent one layer down for it) and under everything the pane holds */
+.face>canvas:not(.water){z-index:-2!important}
+.water{position:absolute;inset:0;width:100%;height:100%;z-index:-1;border-radius:inherit;pointer-events:none;visibility:hidden}
 /* while the sheets travel they are plain frosted panes with a shadow: the glass draws again when they rest */
 .is-3d .face{-webkit-backdrop-filter:none;backdrop-filter:none;background:#fdfdfe;border-color:#fff;will-change:transform,opacity;
   box-shadow:0 0 0 1px rgba(0,0,0,.05),0 40px 80px -36px rgba(0,0,0,.38)}
@@ -665,6 +668,7 @@ dialog[open] .m{animation:paneIn .2s ease-out both,paneScale .6s linear(0,0.094,
 [data-theme="dark"] .seg button[aria-pressed="true"]{background:rgba(255,255,255,.2);box-shadow:none}
 .seg button:disabled{opacity:.38;cursor:not-allowed}
 .setp-d{font-size:12px;line-height:1.6;color:var(--mute);margin:8px 4px 0;min-height:3.2em;word-break:auto-phrase;text-wrap:pretty}
+.setp-d1{min-height:0}
 .setp-k{display:flex;flex-wrap:wrap;gap:4px 14px;margin:16px 4px 0;padding-top:12px;border-top:1px solid var(--line);font-size:11.5px;color:var(--mute)}
 .setp-k kbd{font:500 10.5px var(--mono);border:1px solid var(--line-2);border-radius:6px;padding:0 5px;margin-right:5px}
 .kb kbd{font:500 11px var(--mono);border:1px solid var(--line-2);border-radius:7px;padding:1px 7px;background:rgba(255,255,255,.5);justify-self:start;white-space:nowrap}
@@ -1895,6 +1899,7 @@ function faceGlass(on){
     $$('.btn.g',f).forEach(b=>live?GL.glass(b,b.classList.contains('primary')||b.getAttribute('aria-pressed')==='true'?'tinted':'button'):GL.off(b));
     $$('.seg',f).forEach(sg=>live?GL.lens(sg,segIndex(sg)):GL.off(sg));
   });
+  on>=0?water.attach(on):water.detach();
 }
 
 /* ================================================================ tabs + the stack of glass */
@@ -2260,7 +2265,7 @@ catGrid.addEventListener('submit',e=>{
   if(parsed.some(x=>!x)){toast('URL の形を確かめてください（例: example.com）');return}
   parsed.forEach(p=>cat.links.push({id:uid(),title:p.title,url:p.url,note:''}));
   save();renderLinks();renderTabs();
-  const ni=$(`.cat-add[data-cat="${cat.id}"] input`);ni&&ni.focus();
+  const ni=$(`.cat-add[data-cat="${cat.id}"] input`);ni&&ni.focus();ni&&water.rain(Math.min(6,1+parsed.length*2),ni,60);
   const list=$(`.cat[data-cat="${cat.id}"] .cat-list`);list&&(list.scrollTop=list.scrollHeight);
 });
 catGrid.addEventListener('dblclick',e=>{const h=e.target.closest('.cat-h');if(h&&!e.target.closest('button'))editCat(h.dataset.id)});
@@ -2342,7 +2347,7 @@ $('#todoForm').addEventListener('submit',e=>{
   S.todos.unshift({id:uid(),text:v,done:false,imp:newImp,due:$('#todoDue').value,created:Date.now()});
   $('#todoIn').value='';$('#todoDue').value='';setDueLbl();newImp=false;$('#impBtn').classList.remove('on');$('#impBtn').setAttribute('aria-pressed','false');
   if(S.settings.todoFilter!=='all'&&S.settings.todoFilter!=='open')S.settings.todoFilter='all';
-  save();renderTodos();renderTabs();$('#todoIn').focus();
+  save();renderTodos();renderTabs();$('#todoIn').focus();water.drop($('#todoIn'),2.6);
 });
 $('#impBtn').onclick=()=>{newImp=!newImp;$('#impBtn').classList.toggle('on',newImp);$('#impBtn').setAttribute('aria-pressed',newImp);$('#todoIn').focus()};
 function setDueLbl(){const v=$('#todoDue').value,di=dueInfo(v);$('#dueLbl').textContent=di?di.txt:'';$('#dueBtn').classList.toggle('on',!!v)}
@@ -2736,7 +2741,7 @@ function editCard(id,firstPhoto){
       const o=isNew?{id:uid(),created:Date.now()}:c;Object.assign(o,d);
       if(canImg)for(const s of ['front','back']){const sh=shots[s];o[s]=sh.enc?keepImage(sh.enc):sh.id;if(s==='front'&&sh.enc)o.pt=sh.enc.pt;}
       if(!o.front)o.pt=false;
-      if(isNew)S.cards.push(o);save();renderCards();renderTabs();
+      if(isNew)S.cards.push(o);save();renderCards();renderTabs();if(isNew)setTimeout(()=>water.rain(7),350);
       if(isNew&&!d.name)toast('名刺を追加しました。名前はあとから書き足せます');
     }});
 }
@@ -2927,7 +2932,7 @@ $('#mixer').addEventListener('submit',e=>{
   if(S.colors.find(c=>c.hex===h)&&!name){toast(`${h} は保存済みです`);return}
   const from=$('#chipBig').getBoundingClientRect(),nid=uid();
   S.colors.push({id:nid,hex:h,name});$('#nameIn').value='';save();renderColors();renderTabs();
-  dropColor(from,nid,h);
+  dropColor(from,nid,h);setTimeout(()=>{const c=$(`.chip[data-id="${nid}"]`);c&&water.drop(c,4,3)},RM.matches?0:640);
   const box=$('#chips');box.scrollTop=box.scrollHeight;toast(`${name||h} を保存しました`);
 });
 if('EyeDropper' in window){$('#eyeBtn').hidden=false;$('#eyeBtn').onclick=async()=>{try{const r=await new EyeDropper().open();setMix(r.sRGBHex.startsWith('#')?r.sRGBHex:'#000')}catch(_){}}}
@@ -2978,7 +2983,7 @@ document.addEventListener('click',e=>{
     case 'cat-edit':editCat(id);break;
     case 'cat-new':editCat();break;
     case 'todo-toggle':{const t=S.todos.find(x=>x.id===id),row=el.closest('.td');if(!t||el.disabled)break;
-      if(!t.done&&row&&!RM.matches){row.classList.add('completing');el.disabled=true;setTimeout(()=>finishTodo(t,true),560)}
+      if(!t.done&&row&&!RM.matches){row.classList.add('completing');el.disabled=true;water.rain(8,row,160);setTimeout(()=>finishTodo(t,true),560)}
       else finishTodo(t,!t.done);break}
     case 'todo-del':snap();S.todos=S.todos.filter(x=>x.id!==id);save();renderTodos();renderTabs();toast('タスクを削除しました',true);break;
     case 'todo-edit':editTodo(id);break;
@@ -3119,7 +3124,7 @@ function importBookmarks(html){
 /* ================================================================ theme, clock, help, keys */
 function applyTheme(){
   document.documentElement.dataset.theme=S.settings.theme;const b=$('#btnTheme');b.title=S.settings.theme==='dark'?'ライトにする':'ダークにする';
-  paintWall();
+  paintWall();water.reset();
   // every glass reads its colours again and pictures the page in its new colours
   if(GL)requestAnimationFrame(()=>GL.remeasure());
 }
@@ -3135,7 +3140,7 @@ function paintWall(){
   const b=$('#wallBtn');b.setAttribute('aria-pressed',mine?'true':'false');b.disabled=!S.colors.length;
   if(GL&&GL.has(b))GL.glass(b,mine?'tinted':'button');
   if(!document.getElementById('setPanel').hidden)paintSettings();
-  if(key===wallKey)return;wallKey=key;
+  if(key===wallKey)return;wallKey=key;water.reset();
   $$('.wall i').forEach((el,i)=>{el.style.background=pal?pal[i%pal.length]:''});
   if(GL)requestAnimationFrame(()=>GL.remeasure());
 }
@@ -3190,6 +3195,7 @@ function showHelp(){
       <kbd>?</kbd><span>このヘルプ</span>
       <kbd>⌘/Ctrl + Enter</kbd><span>ダイアログで保存</span></div>
     <p class="hint">・見出しを左右にドラッグするか、トラックパッドで横にスワイプすると次の画面へ移ります。左上の重なったアイコンを押しても次へ進みます。移り方は右上の設定ボタン（つまみの形のアイコン）か M キーで選べます。<br>
+    ・ガラスは水面です。ポインターを動かすと波が立ち、触れると雫が落ち、Todo を終えると雨が降ります。止めたいときは設定の「ガラスの水面」で「静か」に。<br>
     ・リンクはカテゴリーの欄に URL を貼って Enter。「タイトル URL」の形でも書けます。ブラウザのアドレスバーやリンクをカテゴリーへドラッグしても追加できます。<br>
     ・リンク、カテゴリー、Todo、色はドラッグで並べ替え。リンクは別のカテゴリーへも移せます。<br>
     ・名刺は写真から追加できます（撮る・選ぶ・ページにドロップ・貼り付け）。四隅を合わせると、まっすぐな名刺に補正します。名刺をクリックすると手に取れて、ドラッグで回す・クリックで裏返す・← → で次の名刺へ。<br>
@@ -3218,16 +3224,215 @@ document.addEventListener('paste',e=>{
 });
 addEventListener('storage',e=>{if(e.key===KEY){const t=S.settings.tab;S=load();S.settings.tab=t;renderAll()}});
 
+/* ================================================================ the glass is water
+   The pane you work on is a water surface. Move the pointer over it and it leaves a wake; tap it and a drop
+   falls; what you get done lands on it as rain. The surface is a height field: the 2D wave equation on a grid
+   of 5px cells, stepped on the CPU at 60 Hz. WebGL draws it between the pane's glass and what the pane holds:
+   the waves bend the glass's own picture of the wallpaper and catch the light, while the words and buttons
+   on top stay sharp and still. It runs only on a pane at rest, and only while the water moves: once it is
+   calm the canvas goes away and nothing runs. */
+const water=(()=>{
+  const none={attach(){},detach(){},drop(){},rain(){},rainOn(){},reset(){},get on(){return false}};
+  if(!GL)return none;
+  const cv=document.createElement('canvas');cv.className='water';cv.setAttribute('aria-hidden','true');cv.setAttribute('data-glass-skip','');
+  const gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false});
+  if(!gl)return none;
+  const DAMP=.986,HZ=1000/60;
+  // a cell is 5px; on a very large pane it grows, so the grid stays near 80 000 cells
+  let CELL=5,dead=false;
+  const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
+  const prog=gl.createProgram();
+  gl.attachShader(prog,sh(gl.VERTEX_SHADER,`#version 300 es
+in vec2 p;out vec2 uv;
+void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}`));
+  // n: the surface normal from the height field. The glass picture is read where the slope bends the eye
+  // (q). Light from the upper left: the faces that turn to it brighten, those that turn away darken, and a
+  // slope at the right angle sends a glint. A flat surface gives back the glass exactly as it was.
+  gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,`#version 300 es
+precision highp float;
+in vec2 uv;out vec4 o;
+uniform sampler2D H,G;uniform vec2 e,bend;uniform vec4 gm,hm;uniform float dark,steep;
+void main(){
+  vec2 h=uv*hm.xy+hm.zw;
+  // slopes and curvature read a texel and a half and two texels out: the grid's own finest ripple (a
+  // checkerboard, cell by cell) is not water, and at these spans it cancels out
+  vec2 e1=e*1.5,e2=e*2.;
+  float l=texture(H,h-vec2(e1.x,0.)).r,r=texture(H,h+vec2(e1.x,0.)).r,t=texture(H,h-vec2(0.,e1.y)).r,b=texture(H,h+vec2(0.,e1.y)).r;
+  vec3 n=normalize(vec3((l-r)/1.5,(t-b)/1.5,steep));
+  // where the surface curves up the light gathers into a bright thread, where it bulges it spreads thin
+  float c0=texture(H,h).r,l2=texture(H,h-vec2(e2.x,0.)).r,r2=texture(H,h+vec2(e2.x,0.)).r,t2=texture(H,h-vec2(0.,e2.y)).r,b2=texture(H,h+vec2(0.,e2.y)).r;
+  float lap=clamp((l2+r2+t2+b2-4.*c0)*.45,-1.,1.);
+  vec4 g=texture(G,(uv+n.xy*bend)*gm.zw+gm.xy);
+  vec3 L=normalize(vec3(-.5,-.62,.6));
+  float lit=dot(n,L)-L.z;
+  vec3 R=reflect(-L,n);
+  float glint=pow(max(R.z,0.),mix(90.,70.,dark));
+  float sheen=pow(max(R.z,0.),9.)-pow(L.z,9.);
+  float s=clamp(lit*mix(1.05,.7,dark)+lap*mix(1.2,.3,dark),-.42,.3);
+  // on the light glass the shade of a wave is cool, as water's is: blue loses least
+  vec3 c=g.rgb*(1.+(s<0.?s*mix(vec3(1.,.88,.68),vec3(1.),dark):vec3(s)));
+  c+=g.a*(glint*mix(.9,1.,dark)+max(sheen,0.)*mix(.04,.1,dark)+max(lap,0.)*mix(.0,.35,dark));
+  o=vec4(min(c,vec3(g.a)),g.a);
+}`));
+  gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))return none;
+  gl.useProgram(prog);
+  const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const ap=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(ap);gl.vertexAttribPointer(ap,2,gl.FLOAT,false,0,0);
+  const U=k=>gl.getUniformLocation(prog,k);
+  const uH=U('H'),uG=U('G'),uE=U('e'),uBend=U('bend'),uGm=U('gm'),uHm=U('hm'),uDark=U('dark'),uSteep=U('steep');
+  const mkTex=(unit,filter)=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,filter);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,filter);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t};
+  const texH=mkTex(0,gl.LINEAR),texG=mkTex(1,gl.LINEAR);
+  gl.uniform1i(uH,0);gl.uniform1i(uG,1);
+
+  let odd=0,host=null,box=null,gw=0,gh=0,A=null,B=null,awake=false,raf=0,last=0,acc=0,calm=0,lastP=null,rainT=[];
+  const enabled=()=>!dead&&S.settings.water!=='off'&&!RM.matches;
+  cv.addEventListener('webglcontextlost',()=>{dead=true;sleep()});
+  function size(){
+    box=host.getBoundingClientRect();
+    CELL=Math.max(5,Math.sqrt(box.width*box.height/80000));
+    const w=Math.max(2,Math.ceil(box.width/CELL)+2),h=Math.max(2,Math.ceil(box.height/CELL)+2);
+    if(w!==gw||h!==gh){gw=w;gh=h;A=new Float32Array(gw*gh);B=new Float32Array(gw*gh);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texH);gl.texImage2D(gl.TEXTURE_2D,0,gl.R16F,gw,gh,0,gl.RED,gl.FLOAT,A)}
+    const dpr=Math.min(devicePixelRatio||1,2);
+    cv.width=Math.round(box.width*dpr);cv.height=Math.round(box.height*dpr);
+  }
+  /* the glass picture the waves bend: the pane's own glass canvas, as it is when the water wakes */
+  function grab(){
+    const g=host&&[...host.children].find(c=>c.tagName==='CANVAS'&&c!==cv);
+    if(!g||!g.width||!host.hasAttribute('data-glass-ready'))return false;
+    const r=g.getBoundingClientRect();if(!r.width)return false;
+    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,texG);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+    try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,g)}catch(_){return false}
+    gl.uniform4f(uGm,(box.left-r.left)/r.width,(box.top-r.top)/r.height,box.width/r.width,box.height/r.height);
+    return true;
+  }
+  function wake(){
+    if(awake)return true;
+    if(!host||is3d||!enabled())return false;
+    size();if(!grab())return false;
+    awake=true;calm=0;last=performance.now();acc=0;
+    if(!raf)raf=requestAnimationFrame(frame);
+    return true;
+  }
+  function sleep(){
+    awake=false;cancelAnimationFrame(raf);raf=0;cv.style.visibility='hidden';
+    if(A){A.fill(0);B.fill(0)}lastP=null;
+  }
+  function step(){
+    // one step of the wave equation, with a Laplacian that reads the diagonals too, so a ring stays round
+    const w=gw,a=A,b=B;
+    for(let y=1;y<gh-1;y++){let i=y*w+1;for(let x=1;x<w-1;x++,i++){
+      const c=a[i],lap=(4*(a[i-1]+a[i+1]+a[i-w]+a[i+w])+a[i-w-1]+a[i-w+1]+a[i+w-1]+a[i+w+1]-20*c)/6;
+      b[i]=(2*c-b[i]+.5*lap)*DAMP}}
+    A=b;B=a;
+    if(++odd&1)for(const h of [A,B])for(let y=1;y<gh-1;y++){let i=y*w+1;for(let x=1;x<w-1;x++,i++)h[i]+=.035*(h[i-1]+h[i+1]+h[i-w]+h[i+w]-4*h[i])}
+  }
+  function draw(){
+    gl.viewport(0,0,cv.width,cv.height);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texH);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gw,gh,gl.RED,gl.FLOAT,A);
+    gl.uniform2f(uE,1/gw,1/gh);
+    // the grid runs one cell past each edge: a point x px into the pane is cell x/CELL + 1, whose centre is half a texel on
+    gl.uniform4f(uHm,box.width/CELL/gw,box.height/CELL/gh,1.5/gw,1.5/gh);
+    gl.uniform2f(uBend,14/box.width,14/box.height);
+    gl.uniform1f(uDark,S.settings.theme==='dark'?1:0);gl.uniform1f(uSteep,.5);
+    gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  }
+  function frame(now){
+    raf=0;if(!awake)return;
+    if(is3d||!host){sleep();return}
+    acc+=Math.min(64,now-last);last=now;
+    let n=0;while(acc>=HZ&&n<4){step();acc-=HZ;n++}
+    draw();
+    if(cv.style.visibility!=='visible')cv.style.visibility='visible';
+    let m=0;for(let i=0;i<A.length;i+=2){const v=A[i]<0?-A[i]:A[i];if(v>m)m=v}
+    if(m<.015){if(++calm>30){sleep();return}}else calm=0;
+    raf=requestAnimationFrame(frame);
+  }
+  /* push the water down around (x, y) (page px): a cosine dimple r cells wide */
+  function poke(x,y,r,amp){
+    if(!box)return;
+    const cx=(x-box.left)/CELL+1,cy=(y-box.top)/CELL+1,R=Math.ceil(r);
+    const x0=Math.max(1,Math.floor(cx-R)),x1=Math.min(gw-2,Math.ceil(cx+R)),y0=Math.max(1,Math.floor(cy-R)),y1=Math.min(gh-2,Math.ceil(cy+R));
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const d=Math.hypot(x-cx,y-cy);if(d<r)A[y*gw+x]-=amp*(.5+.5*Math.cos(Math.PI*d/r))}
+  }
+  const inside=(x,y)=>box&&x>box.left&&x<box.right&&y>box.top&&y<box.bottom;
+  /* the wake: the pointer lets fall a small drop every few px of its path, deeper the faster it goes. The
+     pointer outruns the waves, so a groove drawn along it would only send off two smooth lines; drops in a
+     row send off a ring each, and the rings cross into a wake. */
+  const STRIDE=11;let trail=0;
+  addEventListener('pointermove',e=>{
+    if(!host||is3d||!enabled()||e.buttons>1){lastP=null;return}
+    const x=e.clientX,y=e.clientY,t=e.timeStamp;
+    // while the water sleeps the pane may have moved or grown (a font arriving, the window): read it again
+    if(!awake)box=host.getBoundingClientRect();
+    if(!inside(x,y)){lastP=null;return}
+    if(!lastP){lastP={x,y,t};trail=0;return}
+    const dx=x-lastP.x,dy=y-lastP.y,d=Math.hypot(dx,dy),dt=Math.max(8,t-lastP.t);
+    lastP={x,y,t};
+    if(d<1)return;
+    const v=Math.min(2.5,d/dt);if(v<.06){trail=0;return}
+    if(!wake())return;
+    const amp=Math.min(3.8,.4+v*1.9);
+    // the drops fall where the path crosses each stride, carried over from one move to the next
+    let s=STRIDE-trail;
+    while(s<=d){const k=s/d;poke(x-dx*(1-k),y-dy*(1-k),2.2,amp);s+=STRIDE}
+    trail=(trail+d)%STRIDE;
+  },{passive:true});
+  /* a tap: a drop where you touch */
+  addEventListener('pointerdown',e=>{
+    if(!host||is3d||!enabled()||!host.contains(e.target))return;
+    if(!wake())return;
+    poke(e.clientX,e.clientY,2.4,e.pointerType==='touch'?4:3.4);
+  },{passive:true,capture:true});
+  const api={
+    get on(){return enabled()},
+    attach(i){
+      sleep();host=faces[i];if(!host)return;
+      host.append(cv);box=host.getBoundingClientRect();
+    },
+    detach(){sleep();rainT.forEach(clearTimeout);rainT=[];host=null;box=null;cv.remove()},
+    reset(){if(host){sleep();box=host.getBoundingClientRect()}},
+    /* a drop at a page point, or at the middle of an element */
+    drop(at,amp=3.4,r=2.6){
+      if(!host||is3d||!enabled())return;
+      let x=at.x,y=at.y;if(at.getBoundingClientRect){const b=at.getBoundingClientRect();x=b.left+b.width/2;y=b.top+b.height/2}
+      if(!awake)box=host.getBoundingClientRect();
+      if(!inside(x,y)||!wake())return;
+      poke(x,y,r,amp);
+    },
+    /* rain: n drops over about a second, near a point (spread px) or anywhere on the pane */
+    rain(n=9,at=null,spread=140){
+      if(!host||is3d||!enabled())return;
+      for(let k=0;k<n;k++)rainT.push(setTimeout(()=>{
+        if(!box)return;
+        let x,y;
+        if(at){const b=at.getBoundingClientRect?at.getBoundingClientRect():{left:at.x,top:at.y,width:0,height:0};x=b.left+b.width/2+(Math.random()-.5)*spread*2;y=b.top+b.height/2+(Math.random()-.5)*spread*1.4}
+        else{x=box.left+box.width*(.06+.88*Math.random());y=box.top+box.height*(.08+.84*Math.random())}
+        api.drop({x,y},1.6+Math.random()*2,1.6+Math.random()*1.4);
+      },k===0?0:Math.pow(k/n,1.15)*1100+Math.random()*90));
+    },
+  };
+  return api;
+})();
+addEventListener('resize',()=>{if(!is3d)water.reset()});
+RM.addEventListener('change',()=>water.reset());
+
 /* ================================================================ settings */
 const setPanel=$('#setPanel'),setBtn=$('#btnSettings');
 setPanel.innerHTML=`<h2 class="setp-t">設定</h2>
   <div class="setp-s"><div class="setp-h" id="setMo">画面の切り替わり方</div><div class="seg" role="group" aria-labelledby="setMo">${motionPicks()}</div><p class="setp-d" id="moDesc"></p></div>
+  <div class="setp-s"><div class="setp-h" id="setWt">ガラスの水面</div><div class="seg" role="group" aria-labelledby="setWt"><button type="button" data-water-pick="on">波立つ</button><button type="button" data-water-pick="off">静か</button></div><p class="setp-d setp-d1">ポインターの跡に波が立ち、できたことは雨になって落ちます。</p></div>
   <div class="setp-s"><div class="setp-h" id="setTh">テーマ</div><div class="seg" role="group" aria-labelledby="setTh"><button type="button" data-theme-pick="light">ライト</button><button type="button" data-theme-pick="dark">ダーク</button></div></div>
   <div class="setp-s"><div class="setp-h" id="setWa">壁紙</div><div class="seg" role="group" aria-labelledby="setWa"><button type="button" data-wall-pick="default">いつもの色</button><button type="button" data-wall-pick="palette">保存した色</button></div></div>
   <p class="setp-k"><span><kbd>M</kbd>動きを順に変える</span><span><kbd>T</kbd>テーマ</span></p>`;
 function paintSettings(){
   const pr=(sel,on)=>setPanel.querySelectorAll(sel).forEach(b=>b.setAttribute('aria-pressed',on(b)?'true':'false'));
   pr('[data-motion-pick]',b=>MOTIONS[b.dataset.motionPick]===ST);
+  pr('[data-water-pick]',b=>(b.dataset.waterPick==='off')===(S.settings.water==='off'));
   pr('[data-theme-pick]',b=>b.dataset.themePick===(S.settings.theme==='dark'?'dark':'light'));
   const mine=S.settings.wall==='palette'&&S.colors.length>0;
   pr('[data-wall-pick]',b=>(b.dataset.wallPick==='palette')===mine);
@@ -3248,6 +3453,8 @@ function showSettings(on){
 }
 setBtn.onclick=()=>showSettings(setPanel.hidden);
 setPanel.addEventListener('click',e=>{
+  const wp=e.target.closest('[data-water-pick]');
+  if(wp&&wp.dataset.waterPick!==(S.settings.water==='off'?'off':'on')){S.settings.water=wp.dataset.waterPick;save();paintSettings();if(S.settings.water==='off')water.reset();else water.rain(10)}
   const t=e.target.closest('[data-theme-pick]');
   if(t&&t.dataset.themePick!==(S.settings.theme==='dark'?'dark':'light'))tmBtn.click();
   const w=e.target.closest('[data-wall-pick]');
