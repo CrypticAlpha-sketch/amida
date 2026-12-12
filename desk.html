@@ -91,54 +91,6 @@ svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .wall i:nth-child(5){width:20vmax;height:20vmax;right:8vw;bottom:-8vmax;background:var(--w5)}
 .wall b{position:absolute;inset:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:44px 44px;background-position:-1px -1px}
 ::selection{background:var(--action-soft)}
-
-/* ============================================================ the garden: raked sand seen through smoked glass */
-/* The default wallpaper is a dry garden drawn once into a canvas (see "the garden" in the script); without WebGL2
-   it is a plain raked pattern. Under it the glass is smoked and clear, the type white, and amber marks the time
-   and the score, the way a lamp would. The theme turns the garden from day to night; the glass stays smoked. */
-.garden{position:absolute;inset:0;width:100%;height:100%;display:none}
-[data-wall="garden"][data-sky="day"] .garden.day,[data-wall="garden"][data-sky="night"] .garden.night{display:block}
-[data-wall="garden"] .wall i,[data-wall="garden"] .wall b{display:none}
-[data-wall="garden"] .wall{background:repeating-linear-gradient(177deg,#9a8e7f 0,#9a8e7f 5px,#6d6357 10px,#4f473f 12px,#9a8e7f 19px),#80766a}
-[data-wall="garden"] .wall::after{content:"";position:absolute;inset:0;background:radial-gradient(130% 95% at 40% 32%,transparent 30%,rgba(20,16,12,.6))}
-[data-wall="garden"][data-sky="night"] .wall{background:repeating-linear-gradient(177deg,#3a4150 0,#3a4150 5px,#262b36 10px,#191c24 12px,#3a4150 19px),#2c323d}
-[data-wall="garden"] .wall:has(.garden)::after{display:none}
-[data-wall="garden"]{
-  --ground:#221f1b;
-  --bg:#1a1815; --surface:#27241f; --pane:rgba(11,10,9,.6); --sunk:rgba(255,248,238,.075);
-  --line:rgba(255,248,238,.1); --line-2:rgba(255,248,238,.2);
-  --ink:#f8f5f0; --ink-2:#e6e1d9; --mute:rgba(246,240,232,.66); --faint:rgba(246,240,232,.42);
-  --amber:#edba6b;
-  --action:#edba6b; --action-fill:#f7f3ec; --action-ink:#17130f; --action-soft:rgba(237,186,107,.17);
-  --focus:#f3c47f; --hl:#3a352e;
-  --card-back:#f5f1ea; --card-back-ink:#15120e;
-  --shadow:0 18px 40px rgba(0,0,0,.28),0 30px 70px rgba(0,0,0,.22);
-}
-[data-wall="garden"][data-sky="night"]{--amber:#e9c48a;--action:#e9c48a;--action-soft:rgba(233,196,138,.16);--focus:#ecc995}
-[data-wall="garden"] .face{border-color:rgba(255,250,242,.3);background:rgba(16,14,12,.36);-webkit-backdrop-filter:blur(1.2px) saturate(1.1);backdrop-filter:blur(1.2px) saturate(1.1)}
-[data-wall="garden"] .is-3d .face{background:#1c1916;border-color:rgba(255,250,242,.15);box-shadow:0 40px 90px -30px rgba(0,0,0,.8)}
-/* a sheet that comes to rest clears into glass instead of turning at once */
-[data-wall="garden"] .face.thaw::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:#1c1916;pointer-events:none;animation:thaw .5s cubic-bezier(.4,0,.2,1) .05s forwards}
-@keyframes thaw{to{opacity:0}}
-[data-wall="garden"] .peek{border-color:rgba(255,250,242,.24);background:rgba(28,25,22,.74)}
-[data-wall="garden"] .card{background:var(--pane);border-color:rgba(255,248,238,.085);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
-[data-wall="garden"] :is(.mc-new,.mc-grid>.empty){background:var(--pane);border-color:rgba(255,248,238,.22);border-radius:12px;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
-[data-wall="garden"] .is-3d :is(.card,.mc-new,.mc-grid>.empty){-webkit-backdrop-filter:none;backdrop-filter:none}
-[data-wall="garden"] .fh{text-shadow:0 1px 16px rgba(0,0,0,.4)}
-[data-wall="garden"] .fh-n{font:600 10px/1 var(--font);letter-spacing:.26em;color:rgba(248,243,236,.72);margin-bottom:10px}
-[data-wall="garden"] .fh-n::before{content:"";display:block;width:46px;height:2px;margin-bottom:9px;background:radial-gradient(circle,rgba(248,243,236,.55) .9px,transparent 1.2px) 0 50%/5px 2px repeat-x}
-[data-wall="garden"] .fh h2{font-weight:600;letter-spacing:-.005em}
-[data-wall="garden"] .clock{color:var(--amber);font-weight:600;border-left-color:rgba(255,248,238,.18)}
-[data-wall="garden"] .ring-c b{color:var(--amber)}
-[data-wall="garden"] .stat b{color:#fbf8f3}
-[data-wall="garden"] .tab[aria-selected="true"]{color:#fff}
-[data-wall="garden"] .brand,[data-wall="garden"] .tabs-shell,[data-wall="garden"] .search{border-color:rgba(255,250,242,.16);background:rgba(16,14,12,.5)}
-[data-wall="garden"] .gb{border-color:rgba(255,250,242,.16);background:rgba(16,14,12,.42)}
-[data-wall="garden"] .add{background:rgba(255,248,238,.06);border-color:rgba(255,248,238,.16)}
-[data-wall="garden"] .field{background:rgba(255,248,238,.06)}
-.intro:not(.play) .garden{opacity:0}
-.intro.play .garden{animation:dawn 1.9s cubic-bezier(.25,.6,.2,1) both}
-@keyframes dawn{from{opacity:0;filter:brightness(.25) saturate(.6);transform:scale(1.05)}40%{opacity:1}}
 .num{font-variant-numeric:tabular-nums}
 .mono{font-family:var(--mono)}
 .sp{flex:1}
@@ -324,10 +276,14 @@ select.field{padding-right:28px}
 .face>canvas:not(.water):not(.water-lit){z-index:-2!important}
 .water{position:absolute;inset:0;width:100%;height:100%;z-index:-1;border-radius:inherit;pointer-events:none;visibility:hidden}
 .water-lit{position:absolute;inset:0;width:100%;height:100%;z-index:8;border-radius:inherit;pointer-events:none;visibility:hidden}
-/* while the sheets travel they are plain frosted panes with a shadow: the glass draws again when they rest */
-.is-3d .face{-webkit-backdrop-filter:none;backdrop-filter:none;background:#fdfdfe;border-color:#fff;will-change:transform,opacity;
-  box-shadow:0 0 0 1px rgba(0,0,0,.05),0 40px 80px -36px rgba(0,0,0,.38)}
-[data-theme="dark"] .is-3d .face{background:#222225;border-color:rgba(255,255,255,.16);box-shadow:0 40px 90px -30px rgba(0,0,0,.85)}
+/* while the sheets travel they stay glass: tinted as the glass at rest, clear, with a lit rim and a soft sheen.
+   The kit's glass cannot follow a pane turning in 3D, so this is CSS; the kit's glass takes over when it rests.
+   A sheet waiting behind another lets its content fade (render3d), so only glass shows through glass. */
+.is-3d .face{-webkit-backdrop-filter:none;backdrop-filter:none;will-change:transform,opacity;
+  background:linear-gradient(150deg,rgba(255,255,255,.55),rgba(255,255,255,0) 46%),rgba(252,252,253,.8);border-color:rgba(255,255,255,.95);
+  box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(0,0,0,.05),0 40px 80px -36px rgba(0,0,0,.3)}
+[data-theme="dark"] .is-3d .face{background:linear-gradient(150deg,rgba(255,255,255,.09),rgba(255,255,255,0) 46%),rgba(38,38,40,.66);border-color:rgba(255,255,255,.32);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 40px 90px -30px rgba(0,0,0,.7)}
 .is-3d .face::before{display:none}
 /* the haze a sheet sinks into the further back it waits: the colour of the ground */
 .fog{position:absolute;inset:-1px;z-index:9;border-radius:inherit;background:var(--ground);opacity:0;pointer-events:none}
@@ -851,6 +807,51 @@ dialog[open] .m{animation:paneIn .2s ease-out both,paneScale .6s linear(0,0.094,
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+/* ============================================================ the garden: raked sand seen through smoked glass */
+/* The default wallpaper is a dry garden drawn once into a canvas (see "the garden" in the script); without WebGL2
+   it is a plain raked pattern. Under it the glass is smoked and clear, the type white, and amber marks the time
+   and the score, the way a lamp would. The theme turns the garden from day to night; the glass stays smoked. */
+.garden{position:absolute;inset:0;width:100%;height:100%;display:none}
+[data-wall="garden"][data-sky="day"] .garden.day,[data-wall="garden"][data-sky="night"] .garden.night{display:block}
+[data-wall="garden"] .wall i,[data-wall="garden"] .wall b{display:none}
+[data-wall="garden"] .wall{background:repeating-linear-gradient(177deg,#9a8e7f 0,#9a8e7f 5px,#6d6357 10px,#4f473f 12px,#9a8e7f 19px),#80766a}
+[data-wall="garden"] .wall::after{content:"";position:absolute;inset:0;background:radial-gradient(130% 95% at 40% 32%,transparent 30%,rgba(20,16,12,.6))}
+[data-wall="garden"][data-sky="night"] .wall{background:repeating-linear-gradient(177deg,#3a4150 0,#3a4150 5px,#262b36 10px,#191c24 12px,#3a4150 19px),#2c323d}
+[data-wall="garden"] .wall:has(.garden)::after{display:none}
+[data-wall="garden"]{
+  --ground:#221f1b;
+  --bg:#1a1815; --surface:#27241f; --pane:rgba(11,10,9,.6); --sunk:rgba(255,248,238,.075);
+  --line:rgba(255,248,238,.1); --line-2:rgba(255,248,238,.2);
+  --ink:#f8f5f0; --ink-2:#e6e1d9; --mute:rgba(246,240,232,.66); --faint:rgba(246,240,232,.42);
+  --amber:#edba6b;
+  --action:#edba6b; --action-fill:#f7f3ec; --action-ink:#17130f; --action-soft:rgba(237,186,107,.17);
+  --focus:#f3c47f; --hl:#3a352e;
+  --card-back:#f5f1ea; --card-back-ink:#15120e;
+  --shadow:0 18px 40px rgba(0,0,0,.28),0 30px 70px rgba(0,0,0,.22);
+}
+[data-wall="garden"][data-sky="night"]{--amber:#e9c48a;--action:#e9c48a;--action-soft:rgba(233,196,138,.16);--focus:#ecc995}
+[data-wall="garden"] .face{border-color:rgba(255,250,242,.3);background:rgba(16,14,12,.36);-webkit-backdrop-filter:blur(1.2px) saturate(1.1);backdrop-filter:blur(1.2px) saturate(1.1)}
+[data-wall="garden"] .is-3d .face{background:linear-gradient(150deg,rgba(255,250,240,.1),rgba(255,250,240,0) 40%),rgba(15,13,11,.3);border-color:rgba(255,250,242,.34);
+  box-shadow:inset 0 1px 0 rgba(255,250,242,.18),0 40px 90px -34px rgba(0,0,0,.5)}
+[data-wall="garden"] .peek{border-color:rgba(255,250,242,.24);background:rgba(28,25,22,.74)}
+[data-wall="garden"] .card{background:var(--pane);border-color:rgba(255,248,238,.085);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+[data-wall="garden"] :is(.mc-new,.mc-grid>.empty){background:var(--pane);border-color:rgba(255,248,238,.22);border-radius:12px;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+[data-wall="garden"] .is-3d :is(.card,.mc-new,.mc-grid>.empty){-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(11,10,9,.7)}
+[data-wall="garden"] .fh{text-shadow:0 1px 16px rgba(0,0,0,.4)}
+[data-wall="garden"] .fh-n{font:600 10px/1 var(--font);letter-spacing:.26em;color:rgba(248,243,236,.72);margin-bottom:10px}
+[data-wall="garden"] .fh-n::before{content:"";display:block;width:46px;height:2px;margin-bottom:9px;background:radial-gradient(circle,rgba(248,243,236,.55) .9px,transparent 1.2px) 0 50%/5px 2px repeat-x}
+[data-wall="garden"] .fh h2{font-weight:600;letter-spacing:-.005em}
+[data-wall="garden"] .clock{color:var(--amber);font-weight:600;border-left-color:rgba(255,248,238,.18)}
+[data-wall="garden"] .ring-c b{color:var(--amber)}
+[data-wall="garden"] .stat b{color:#fbf8f3}
+[data-wall="garden"] .tab[aria-selected="true"]{color:#fff}
+[data-wall="garden"] .brand,[data-wall="garden"] .tabs-shell,[data-wall="garden"] .search{border-color:rgba(255,250,242,.16);background:rgba(16,14,12,.5)}
+[data-wall="garden"] .gb{border-color:rgba(255,250,242,.16);background:rgba(16,14,12,.42)}
+[data-wall="garden"] .add{background:rgba(255,248,238,.06);border-color:rgba(255,248,238,.16)}
+[data-wall="garden"] .field{background:rgba(255,248,238,.06)}
+.intro:not(.play) .garden{opacity:0}
+.intro.play .garden{animation:dawn 1.9s cubic-bezier(.25,.6,.2,1) both}
+@keyframes dawn{from{opacity:0;filter:brightness(.25) saturate(.6);transform:scale(1.05)}40%{opacity:1}}
 </style>
 </head>
 <body>
@@ -1998,7 +1999,7 @@ const MOTIONS={
       const sg=Math.sign(d),k=Math.min(a,1);
       return {t:`translate3d(${(d*W*1.04).toFixed(1)}px,0,${(-k*W*.2-m*W*.08).toFixed(1)}px) rotateY(${(sg*k*24).toFixed(2)}deg)`,o:clamp(1.7-a,0,1),fog:k*.28,z:100-a*10};
     }},
-  deck:{label:'カード',desc:'いちばん上のカードを払うと、下のカードが現れます。',dur:[600,120,1000],ease:'out',P:1.6,
+  deck:{label:'カード',desc:'いちばん上のカードを払うと、下のカードが現れます。',dur:[600,120,1000],ease:'out',P:1.6,behind:true,
     paint(d,i,{W,H,m}){
       if(d>=0){if(d>2.4)return null;
         return {t:`translate3d(0,${(d*26).toFixed(1)}px,${(-d*70-m*50).toFixed(1)}px)`,o:clamp(2.4-d,0,1),fog:Math.min(d*.22,.55),z:100-d*10}}
@@ -2006,7 +2007,7 @@ const MOTIONS={
       // flicked off to the left by a thumb: it slides, rises a little and turns about a point below it
       return {t:`translate3d(${(-a*W*1.12).toFixed(1)}px,${(-a*H*.04).toFixed(1)}px,${(a*30-m*50).toFixed(1)}px) rotate(${(-a*13).toFixed(2)}deg)`,origin:'50% 120%',o:clamp((1.15-a)/.35,0,1),z:110+a*5};
     }},
-  page:{label:'ページ',desc:'ノートのページのように、左端を軸にしてめくれます。',dur:[760,160,1200],ease:'page',P:2.4,
+  page:{label:'ページ',desc:'ノートのページのように、左端を軸にしてめくれます。',dur:[760,160,1200],ease:'page',P:2.4,behind:true,
     paint(d,i,{W,m}){
       if(d>=0){if(d>2)return null;
         return {t:`translate3d(0,0,${(-d*90-m*W*.05).toFixed(1)}px)`,o:clamp(2-d,0,1),fog:Math.min(d*.3,.6),z:100-d*10}}
@@ -2025,7 +2026,7 @@ const MOTIONS={
       return {t:`translate(${l.toFixed(1)}px,${tp.toFixed(1)}px) scale(${sx.toFixed(4)},${sy.toFixed(4)})`,origin:'0 0',
         radius:`${(rad/sx).toFixed(2)}px / ${(rad/sy).toFixed(2)}px`,co:clamp((t-.55)/.45,0,1),o:clamp((1-u)/.08,0,1),fog:0,z:i===to?120:100};
     }},
-  stack:{label:'奥行き',desc:'奥に重なったガラスの板が、手前へ飛び去って入れ替わります。',dur:[620,190,1250],ease:'push',P:1.45,intro:'stack',
+  stack:{label:'奥行き',desc:'奥に重なったガラスの板が、手前へ飛び去って入れ替わります。',dur:[620,190,1250],ease:'push',P:1.45,intro:'stack',behind:true,
     paint(d,i,{W,H,m,far}){
       const D=Math.max(330,W*.3),cam=-m*W*.15-far*W*1.15,tilt=m*7+far*13,yaw=-far*16,lift=H*(.05+.1*m+.15*far),drop=far*H*.2;
       let z,y,o,fog,blur=0;
@@ -2083,7 +2084,12 @@ function render3d(){
       else if(ST.intro==='tab')put(f,i,ST.paint(far,i,c));
       else put(f,i,{t:`translate3d(0,${(far*H*.14).toFixed(1)}px,${(-far*W*1.1).toFixed(1)}px) rotateX(${(far*18).toFixed(2)}deg) rotateY(${(-far*14).toFixed(2)}deg)`,o:clamp((1-far)*2.2,0,1),z:60});
     });
-  }else faces.forEach((f,i)=>put(f,i,ST.paint(dOf(i),i,c)));
+  }else faces.forEach((f,i)=>{
+    const d=dOf(i),r=ST.paint(d,i,c);
+    // a sheet waiting behind the one in front shows as glass only: its content comes up as it reaches the front
+    if(r&&ST.behind&&d>0)r.co=Math.min(r.co??1,clamp(1-d*2.2,0,1));
+    put(f,i,r);
+  });
   // the wallpaper leans in a touch while you travel, and settles with the panes
   wall.style.transform=m>.002?`scale(${(1+m*.03).toFixed(4)})`:'';
 }
@@ -2130,7 +2136,6 @@ function settle(){
     f._co=1;
   });
   paintPeeks();
-  if(document.documentElement.dataset.wall==='garden'&&!RM.matches){const f=faces[cur];f.classList.add('thaw');clearTimeout(f._thaw);f._thaw=setTimeout(()=>f.classList.remove('thaw'),650)}
   faceGlass(cur);
   syncTabs();
   if(S.settings.tab!==cur){S.settings.tab=cur;save()}
